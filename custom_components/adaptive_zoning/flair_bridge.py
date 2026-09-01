@@ -202,8 +202,20 @@ class FlairBridge:
 
         return None
 
+    def is_flair_loaded(self) -> bool:
+        """Return True if Flair integration is loaded."""
+        from homeassistant.config_entries import ConfigEntryState
+
+        for entry in self.hass.config_entries.async_entries():
+            if entry.domain == FLAIR_DOMAIN and entry.state == ConfigEntryState.LOADED:
+                return True
+        return False
+
     def is_structure_manual(self) -> bool:
-        """Return True when the Flair structure is in Manual system mode."""
+        """Return True when the Flair structure is in Manual system mode.
+
+        Returns False if Flair is not loaded OR if Flair is loaded but not in Manual mode.
+        """
         entity_id = self.find_system_mode_entity_id()
         if not entity_id:
             return False

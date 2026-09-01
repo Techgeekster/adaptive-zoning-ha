@@ -99,8 +99,17 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     @property
+    def flair_loaded(self) -> bool:
+        """Whether Flair integration is loaded."""
+        return self.bridge.is_flair_loaded()
+
+    @property
     def manual_mode_ok(self) -> bool:
-        """Whether Flair structure Manual mode precondition is satisfied."""
+        """Whether Flair structure Manual mode precondition is satisfied.
+
+        Only relevant if Flair is actually loaded. If Flair is not loaded,
+        generic vent control proceeds without this check.
+        """
         return self.bridge.is_structure_manual()
 
     @property
@@ -611,10 +620,11 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         set ``last_update_success`` False and mark every CoordinatorEntity
         (sensors, switches, selects, numbers) as unavailable without a UI crash.
         """
-        if not self.manual_mode_ok:
+        if self.flair_loaded and not self.manual_mode_ok:
             _LOGGER.debug(
                 "Skipping vent command path: Flair structure not in Manual mode"
             )
+            return
 
         try:
             await self.pipeline.async_run(self)

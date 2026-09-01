@@ -1,13 +1,13 @@
-"""Constants for the Flair Zoning integration."""
+"""Constants for the Adaptive Zoning integration."""
 
 from __future__ import annotations
 
-DOMAIN = "flair_zoning"
-ENTITY_PREFIX = "flair_zoning_"
-INTEGRATION_NAME = "Flair Zoning"
+DOMAIN = "adaptive_zoning"
+ENTITY_PREFIX = "adaptive_zoning_"
+INTEGRATION_NAME = "Adaptive Zoning"
 
 STORAGE_VERSION = 1
-STORAGE_KEY = "flair_zoning.{entry_id}"
+STORAGE_KEY = "adaptive_zoning.{entry_id}"
 
 # Global option defaults (data-model.md / FR-030–036, FR-032–034, FR-004j, FR-023a)
 DEFAULT_TEMPERATURE_UNIT = "F"
@@ -31,7 +31,7 @@ DEFAULT_VENT_FALLBACK = "enabled"
 DEFAULT_MOTION_TIMEOUT_MINUTES = 30
 DEFAULT_ECO_MODE_DEFAULT = "disabled"
 DEFAULT_MANUAL_OVERRIDE_TIMEOUT_HOURS = 6
-RECOMMENDED_HVAC_CLASH_SCRIPT_ENTITY_ID = "script.flair_zoning_hvac_clash"
+RECOMMENDED_HVAC_CLASH_SCRIPT_ENTITY_ID = "script.adaptive_zoning_hvac_clash"
 # Eco equalization / set-point-drift fan window before compressor escalate.
 DEFAULT_ECO_ADJUSTMENT_PERIOD_MINUTES = 120.0
 # Backward-compat alias for older imports/tests.
@@ -70,10 +70,10 @@ VENT_STEP_DESCRIPTION = "Link each supply vent for this room."
 
 # Lovelace strategy module (Keymaster-style; research.md R6 / FR-040)
 FILES_URL_BASE = f"/{DOMAIN}_files"
-STRATEGY_BOOT_FILENAME = "flair_zoning_boot.js"
-STRATEGY_FILENAME = "flair_zoning_loader.js"
-STRATEGY_SPINNER_FILENAME = "flair_zoning_spinner.js"
-STRATEGY_CORE_FILENAME = "flair_zoning.js"
+STRATEGY_BOOT_FILENAME = "adaptive_zoning_boot.js"
+STRATEGY_FILENAME = "adaptive_zoning_loader.js"
+STRATEGY_SPINNER_FILENAME = "adaptive_zoning_spinner.js"
+STRATEGY_CORE_FILENAME = "adaptive_zoning.js"
 INTEGRATION_VERSION = "0.3.236"
 STRATEGY_PATH = f"{FILES_URL_BASE}/{STRATEGY_FILENAME}?v={INTEGRATION_VERSION}"
 STRATEGY_BOOT_PATH = f"{FILES_URL_BASE}/{STRATEGY_BOOT_FILENAME}?v={INTEGRATION_VERSION}"

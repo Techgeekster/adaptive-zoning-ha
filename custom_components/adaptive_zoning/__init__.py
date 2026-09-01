@@ -88,7 +88,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     live_climates = [
         eid
         for eid in hass.states.async_entity_ids("climate")
-        if eid.startswith("climate.flair_zoning")
+        if eid.startswith("climate.adaptive_zoning")
     ]
     _LOGGER.warning(
         "%s v%s live room climate entities: %s",
@@ -175,7 +175,7 @@ async def _register_services(hass: HomeAssistant) -> None:
 
 
 async def _async_register_frontend(hass: HomeAssistant) -> None:
-    """Serve frontend/ at /flair_zoning_files (strategy + schedule card)."""
+    """Serve frontend/ at /adaptive_zoning_files (strategy + schedule card)."""
     if not _FRONTEND_DIR.is_dir():
         _LOGGER.warning("Frontend directory missing at %s", _FRONTEND_DIR)
         return
