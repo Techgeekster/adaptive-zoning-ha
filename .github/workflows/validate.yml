@@ -70,8 +70,9 @@ jobs:
 
       - name: Check for __pycache__
         run: |
-          if find custom_components -type d -name __pycache__; then
+          if find custom_components -type d -name __pycache__ -print -quit | grep -q .; then
             echo "ERROR: __pycache__ directories should not be committed"
+            find custom_components -type d -name __pycache__
             exit 1
           fi
           echo "✓ No __pycache__ in repo"
