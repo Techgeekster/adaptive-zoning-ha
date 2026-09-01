@@ -1,0 +1,15 @@
+{
+  "domain": "adaptive_zoning",
+  "name": "Adaptive Zoning",
+  "after_dependencies": ["http", "lovelace"],
+  "codeowners": ["@Techgeekster"],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/Techgeekster/adaptive-zoning-ha",
+  "homeassistant": "2024.1.0",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Techgeekster/adaptive-zoning-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
