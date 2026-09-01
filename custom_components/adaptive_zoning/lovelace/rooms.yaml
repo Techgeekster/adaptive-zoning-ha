@@ -1,0 +1,305 @@
+title: "Rooms"
+path: "rooms"
+cards:
+  - type: entities
+    title: "Basement Common — status"
+    entities:
+      - "switch.flair_zoning_room_basement_common_active"
+      - "switch.flair_zoning_room_basement_common_override_eco_mode"
+      - "sensor.flair_zoning_room_basement_common_active_reason"
+      - "sensor.flair_zoning_room_basement_common_comfort_state"
+      - "sensor.flair_zoning_room_basement_common_temperature"
+      - "sensor.flair_zoning_room_basement_common_status"
+      - "sensor.flair_zoning_room_basement_common_holding_until"
+      - "binary_sensor.flair_zoning_room_basement_common_user_override"
+      - "button.flair_zoning_room_basement_common_return_to_auto"
+  - type: entities
+    title: "Basement Common — comfort"
+    entities:
+      - "number.flair_zoning_room_basement_common_set_point"
+      - "number.flair_zoning_room_basement_common_min"
+      - "number.flair_zoning_room_basement_common_max"
+      - "number.flair_zoning_room_basement_common_set_point_threshold_custom"
+      - "number.flair_zoning_room_basement_common_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Basement Master Bed — status"
+    entities:
+      - "switch.flair_zoning_room_basement_master_bed_active"
+      - "switch.flair_zoning_room_basement_master_bed_override_eco_mode"
+      - "sensor.flair_zoning_room_basement_master_bed_active_reason"
+      - "sensor.flair_zoning_room_basement_master_bed_comfort_state"
+      - "sensor.flair_zoning_room_basement_master_bed_temperature"
+      - "sensor.flair_zoning_room_basement_master_bed_status"
+      - "sensor.flair_zoning_room_basement_master_bed_holding_until"
+      - "binary_sensor.flair_zoning_room_basement_master_bed_user_override"
+      - "button.flair_zoning_room_basement_master_bed_return_to_auto"
+  - type: entities
+    title: "Basement Master Bed — comfort"
+    entities:
+      - "number.flair_zoning_room_basement_master_bed_set_point"
+      - "number.flair_zoning_room_basement_master_bed_min"
+      - "number.flair_zoning_room_basement_master_bed_max"
+      - "number.flair_zoning_room_basement_master_bed_set_point_threshold_custom"
+      - "number.flair_zoning_room_basement_master_bed_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Basement Spare Room — status"
+    entities:
+      - "switch.flair_zoning_room_basement_spare_room_active"
+      - "switch.flair_zoning_room_basement_spare_room_override_eco_mode"
+      - "sensor.flair_zoning_room_basement_spare_room_active_reason"
+      - "sensor.flair_zoning_room_basement_spare_room_comfort_state"
+      - "sensor.flair_zoning_room_basement_spare_room_temperature"
+      - "sensor.flair_zoning_room_basement_spare_room_status"
+      - "sensor.flair_zoning_room_basement_spare_room_holding_until"
+      - "binary_sensor.flair_zoning_room_basement_spare_room_user_override"
+      - "button.flair_zoning_room_basement_spare_room_return_to_auto"
+  - type: entities
+    title: "Basement Spare Room — comfort"
+    entities:
+      - "number.flair_zoning_room_basement_spare_room_set_point"
+      - "number.flair_zoning_room_basement_spare_room_min"
+      - "number.flair_zoning_room_basement_spare_room_max"
+      - "number.flair_zoning_room_basement_spare_room_set_point_threshold_custom"
+      - "number.flair_zoning_room_basement_spare_room_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Cody Office — status"
+    entities:
+      - "switch.flair_zoning_room_cody_office_active"
+      - "switch.flair_zoning_room_cody_office_override_eco_mode"
+      - "sensor.flair_zoning_room_cody_office_active_reason"
+      - "sensor.flair_zoning_room_cody_office_comfort_state"
+      - "sensor.flair_zoning_room_cody_office_temperature"
+      - "sensor.flair_zoning_room_cody_office_status"
+      - "sensor.flair_zoning_room_cody_office_holding_until"
+      - "binary_sensor.flair_zoning_room_cody_office_user_override"
+      - "button.flair_zoning_room_cody_office_return_to_auto"
+  - type: entities
+    title: "Cody Office — comfort"
+    entities:
+      - "number.flair_zoning_room_cody_office_set_point"
+      - "number.flair_zoning_room_cody_office_min"
+      - "number.flair_zoning_room_cody_office_max"
+      - "number.flair_zoning_room_cody_office_set_point_threshold_custom"
+      - "number.flair_zoning_room_cody_office_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Family Room — status"
+    entities:
+      - "switch.flair_zoning_room_family_room_active"
+      - "switch.flair_zoning_room_family_room_override_eco_mode"
+      - "sensor.flair_zoning_room_family_room_active_reason"
+      - "sensor.flair_zoning_room_family_room_comfort_state"
+      - "sensor.flair_zoning_room_family_room_temperature"
+      - "sensor.flair_zoning_room_family_room_status"
+      - "sensor.flair_zoning_room_family_room_holding_until"
+      - "binary_sensor.flair_zoning_room_family_room_user_override"
+      - "button.flair_zoning_room_family_room_return_to_auto"
+  - type: entities
+    title: "Family Room — comfort"
+    entities:
+      - "number.flair_zoning_room_family_room_set_point"
+      - "number.flair_zoning_room_family_room_min"
+      - "number.flair_zoning_room_family_room_max"
+      - "number.flair_zoning_room_family_room_set_point_threshold_custom"
+      - "number.flair_zoning_room_family_room_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Guest Room — status"
+    entities:
+      - "switch.flair_zoning_room_guest_room_active"
+      - "switch.flair_zoning_room_guest_room_override_eco_mode"
+      - "sensor.flair_zoning_room_guest_room_active_reason"
+      - "sensor.flair_zoning_room_guest_room_comfort_state"
+      - "sensor.flair_zoning_room_guest_room_temperature"
+      - "sensor.flair_zoning_room_guest_room_status"
+      - "sensor.flair_zoning_room_guest_room_holding_until"
+      - "binary_sensor.flair_zoning_room_guest_room_user_override"
+      - "button.flair_zoning_room_guest_room_return_to_auto"
+  - type: entities
+    title: "Guest Room — comfort"
+    entities:
+      - "number.flair_zoning_room_guest_room_set_point"
+      - "number.flair_zoning_room_guest_room_min"
+      - "number.flair_zoning_room_guest_room_max"
+      - "number.flair_zoning_room_guest_room_set_point_threshold_custom"
+      - "number.flair_zoning_room_guest_room_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Kitchen — status"
+    entities:
+      - "switch.flair_zoning_room_kitchen_active"
+      - "switch.flair_zoning_room_kitchen_override_eco_mode"
+      - "sensor.flair_zoning_room_kitchen_active_reason"
+      - "sensor.flair_zoning_room_kitchen_comfort_state"
+      - "sensor.flair_zoning_room_kitchen_temperature"
+      - "sensor.flair_zoning_room_kitchen_status"
+      - "sensor.flair_zoning_room_kitchen_holding_until"
+      - "binary_sensor.flair_zoning_room_kitchen_user_override"
+      - "button.flair_zoning_room_kitchen_return_to_auto"
+  - type: entities
+    title: "Kitchen — comfort"
+    entities:
+      - "number.flair_zoning_room_kitchen_set_point"
+      - "number.flair_zoning_room_kitchen_min"
+      - "number.flair_zoning_room_kitchen_max"
+      - "number.flair_zoning_room_kitchen_set_point_threshold_custom"
+      - "number.flair_zoning_room_kitchen_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Laundry Room — status"
+    entities:
+      - "switch.flair_zoning_room_laundry_room_active"
+      - "switch.flair_zoning_room_laundry_room_override_eco_mode"
+      - "sensor.flair_zoning_room_laundry_room_active_reason"
+      - "sensor.flair_zoning_room_laundry_room_comfort_state"
+      - "sensor.flair_zoning_room_laundry_room_temperature"
+      - "sensor.flair_zoning_room_laundry_room_status"
+      - "sensor.flair_zoning_room_laundry_room_holding_until"
+      - "binary_sensor.flair_zoning_room_laundry_room_user_override"
+      - "button.flair_zoning_room_laundry_room_return_to_auto"
+  - type: entities
+    title: "Laundry Room — comfort"
+    entities:
+      - "number.flair_zoning_room_laundry_room_set_point"
+      - "number.flair_zoning_room_laundry_room_min"
+      - "number.flair_zoning_room_laundry_room_max"
+      - "number.flair_zoning_room_laundry_room_set_point_threshold_custom"
+      - "number.flair_zoning_room_laundry_room_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Living Room — status"
+    entities:
+      - "switch.flair_zoning_room_living_room_active"
+      - "switch.flair_zoning_room_living_room_override_eco_mode"
+      - "sensor.flair_zoning_room_living_room_active_reason"
+      - "sensor.flair_zoning_room_living_room_comfort_state"
+      - "sensor.flair_zoning_room_living_room_temperature"
+      - "sensor.flair_zoning_room_living_room_status"
+      - "sensor.flair_zoning_room_living_room_holding_until"
+      - "binary_sensor.flair_zoning_room_living_room_user_override"
+      - "button.flair_zoning_room_living_room_return_to_auto"
+  - type: entities
+    title: "Living Room — comfort"
+    entities:
+      - "number.flair_zoning_room_living_room_set_point"
+      - "number.flair_zoning_room_living_room_min"
+      - "number.flair_zoning_room_living_room_max"
+      - "number.flair_zoning_room_living_room_set_point_threshold_custom"
+      - "number.flair_zoning_room_living_room_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Master Bath — status"
+    entities:
+      - "switch.flair_zoning_room_master_bath_active"
+      - "switch.flair_zoning_room_master_bath_override_eco_mode"
+      - "sensor.flair_zoning_room_master_bath_active_reason"
+      - "sensor.flair_zoning_room_master_bath_comfort_state"
+      - "sensor.flair_zoning_room_master_bath_temperature"
+      - "sensor.flair_zoning_room_master_bath_status"
+      - "sensor.flair_zoning_room_master_bath_holding_until"
+      - "binary_sensor.flair_zoning_room_master_bath_user_override"
+      - "button.flair_zoning_room_master_bath_return_to_auto"
+  - type: entities
+    title: "Master Bath — comfort"
+    entities:
+      - "number.flair_zoning_room_master_bath_set_point"
+      - "number.flair_zoning_room_master_bath_min"
+      - "number.flair_zoning_room_master_bath_max"
+      - "number.flair_zoning_room_master_bath_set_point_threshold_custom"
+      - "number.flair_zoning_room_master_bath_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Master Bed — status"
+    entities:
+      - "switch.flair_zoning_room_master_bed_active"
+      - "switch.flair_zoning_room_master_bed_override_eco_mode"
+      - "sensor.flair_zoning_room_master_bed_active_reason"
+      - "sensor.flair_zoning_room_master_bed_comfort_state"
+      - "sensor.flair_zoning_room_master_bed_temperature"
+      - "sensor.flair_zoning_room_master_bed_status"
+      - "sensor.flair_zoning_room_master_bed_holding_until"
+      - "binary_sensor.flair_zoning_room_master_bed_user_override"
+      - "button.flair_zoning_room_master_bed_return_to_auto"
+  - type: entities
+    title: "Master Bed — comfort"
+    entities:
+      - "number.flair_zoning_room_master_bed_set_point"
+      - "number.flair_zoning_room_master_bed_min"
+      - "number.flair_zoning_room_master_bed_max"
+      - "number.flair_zoning_room_master_bed_set_point_threshold_custom"
+      - "number.flair_zoning_room_master_bed_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Master Closet — status"
+    entities:
+      - "switch.flair_zoning_room_master_closet_active"
+      - "switch.flair_zoning_room_master_closet_override_eco_mode"
+      - "sensor.flair_zoning_room_master_closet_active_reason"
+      - "sensor.flair_zoning_room_master_closet_comfort_state"
+      - "sensor.flair_zoning_room_master_closet_temperature"
+      - "sensor.flair_zoning_room_master_closet_status"
+      - "sensor.flair_zoning_room_master_closet_holding_until"
+      - "binary_sensor.flair_zoning_room_master_closet_user_override"
+      - "button.flair_zoning_room_master_closet_return_to_auto"
+  - type: entities
+    title: "Master Closet — comfort"
+    entities:
+      - "number.flair_zoning_room_master_closet_set_point"
+      - "number.flair_zoning_room_master_closet_min"
+      - "number.flair_zoning_room_master_closet_max"
+      - "number.flair_zoning_room_master_closet_set_point_threshold_custom"
+      - "number.flair_zoning_room_master_closet_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Tia Office — status"
+    entities:
+      - "switch.flair_zoning_room_tia_office_active"
+      - "switch.flair_zoning_room_tia_office_override_eco_mode"
+      - "sensor.flair_zoning_room_tia_office_active_reason"
+      - "sensor.flair_zoning_room_tia_office_comfort_state"
+      - "sensor.flair_zoning_room_tia_office_temperature"
+      - "sensor.flair_zoning_room_tia_office_status"
+      - "sensor.flair_zoning_room_tia_office_holding_until"
+      - "binary_sensor.flair_zoning_room_tia_office_user_override"
+      - "button.flair_zoning_room_tia_office_return_to_auto"
+  - type: entities
+    title: "Tia Office — comfort"
+    entities:
+      - "number.flair_zoning_room_tia_office_set_point"
+      - "number.flair_zoning_room_tia_office_min"
+      - "number.flair_zoning_room_tia_office_max"
+      - "number.flair_zoning_room_tia_office_set_point_threshold_custom"
+      - "number.flair_zoning_room_tia_office_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Upper Guest Bathroom — status"
+    entities:
+      - "switch.flair_zoning_room_upper_guest_bathroom_active"
+      - "switch.flair_zoning_room_upper_guest_bathroom_override_eco_mode"
+      - "sensor.flair_zoning_room_upper_guest_bathroom_active_reason"
+      - "sensor.flair_zoning_room_upper_guest_bathroom_comfort_state"
+      - "sensor.flair_zoning_room_upper_guest_bathroom_temperature"
+      - "sensor.flair_zoning_room_upper_guest_bathroom_status"
+      - "sensor.flair_zoning_room_upper_guest_bathroom_holding_until"
+      - "binary_sensor.flair_zoning_room_upper_guest_bathroom_user_override"
+      - "button.flair_zoning_room_upper_guest_bathroom_return_to_auto"
+  - type: entities
+    title: "Upper Guest Bathroom — comfort"
+    entities:
+      - "number.flair_zoning_room_upper_guest_bathroom_set_point"
+      - "number.flair_zoning_room_upper_guest_bathroom_min"
+      - "number.flair_zoning_room_upper_guest_bathroom_max"
+      - "number.flair_zoning_room_upper_guest_bathroom_set_point_threshold_custom"
+      - "number.flair_zoning_room_upper_guest_bathroom_inactive_set_point_threshold_custom"
+  - type: entities
+    title: "Upstairs Hallway — status"
+    entities:
+      - "switch.flair_zoning_room_upstairs_hallway_active"
+      - "switch.flair_zoning_room_upstairs_hallway_override_eco_mode"
+      - "sensor.flair_zoning_room_upstairs_hallway_active_reason"
+      - "sensor.flair_zoning_room_upstairs_hallway_comfort_state"
+      - "sensor.flair_zoning_room_upstairs_hallway_temperature"
+      - "sensor.flair_zoning_room_upstairs_hallway_status"
+      - "sensor.flair_zoning_room_upstairs_hallway_holding_until"
+      - "binary_sensor.flair_zoning_room_upstairs_hallway_user_override"
+      - "button.flair_zoning_room_upstairs_hallway_return_to_auto"
+  - type: entities
+    title: "Upstairs Hallway — comfort"
+    entities:
+      - "number.flair_zoning_room_upstairs_hallway_set_point"
+      - "number.flair_zoning_room_upstairs_hallway_min"
+      - "number.flair_zoning_room_upstairs_hallway_max"
+      - "number.flair_zoning_room_upstairs_hallway_set_point_threshold_custom"
+      - "number.flair_zoning_room_upstairs_hallway_inactive_set_point_threshold_custom"
+
+# Generated by flair_zoning lovelace_generator

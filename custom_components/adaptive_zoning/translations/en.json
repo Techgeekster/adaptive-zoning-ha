@@ -1,0 +1,481 @@
+{
+  "title": "Flair Zoning",
+  "config": {
+    "flow_title": "Flair Zoning",
+    "step": {
+      "user": {
+        "title": "Flair Zoning",
+        "description": "Install the Flair integration first and set the structure system mode to Manual.",
+        "data": {
+          "manual_mode_ack": "I confirm the Flair structure is in Manual mode"
+        }
+      },
+      "global": {
+        "title": "Global defaults",
+        "description": "Set integration-wide defaults including default set point, min, and max for all rooms. Per-room values can override these later.",
+        "data": {
+          "temperature_unit": "Temperature unit",
+          "default_set_point": "Default set point",
+          "default_min": "Default minimum",
+          "default_max": "Default maximum",
+          "set_point_threshold": "Set point threshold (optional)",
+          "duct_pressure_threshold_kpa": "Duct pressure threshold (kPa) (optional)",
+          "connection_alert_grace_minutes": "Connection alert grace (minutes) (optional)",
+          "hvac_clash_debounce_minutes": "HVAC clash debounce (minutes) (optional)",
+          "control_interval_seconds": "Control interval (seconds) (optional)"
+        },
+        "data_description": {
+          "set_point_threshold": "Leave blank to use the default threshold.",
+          "duct_pressure_threshold_kpa": "Leave blank to use the default duct pressure threshold.",
+          "connection_alert_grace_minutes": "Leave blank to use the default grace period.",
+          "hvac_clash_debounce_minutes": "Leave blank to use the default debounce time.",
+          "control_interval_seconds": "Leave blank to use the default control interval."
+        }
+      },
+      "zone": {
+        "title": "First thermostat zone",
+        "description": "Create a thermostat zone. You can create a new Home Assistant area from the area picker if needed.",
+        "data": {
+          "zone_name": "Zone name",
+          "climate_entity": "Climate entity",
+          "Home Assistant area": "Home Assistant area"
+        }
+      },
+      "room": {
+        "title": "Add a room",
+        "description": "Link a Home Assistant area to this zone. You will register vents on the next step.",
+        "data": {
+          "skip_room": "Skip room setup for now (optional)",
+          "room_name": "Room name (optional)",
+          "temperature_entity_id": "Temperature sensor (optional)",
+          "set_point_source_entity_id": "Climate / thermostat for set-point (optional)",
+          "vent_count": "Number of vents",
+          "motion_enabled": "Motion-based active mode (optional)",
+          "motion_entity_id": "Motion sensor (optional)",
+          "motion_timeout_minutes": "Motion timeout (minutes) (optional)",
+          "Home Assistant area": "Home Assistant area (optional when skipping)"
+        },
+        "data_description": {
+          "skip_room": "Skip adding a room now; you can add rooms later from Configure.",
+          "room_name": "Leave blank to use the area name or a default.",
+          "temperature_entity_id": "Temperature sensor used for room comfort readings.",
+          "set_point_source_entity_id": "Optional. When this thermostat's temperature target is changed by the user, this room's set-point syncs and the room becomes Active.",
+          "vent_count": "How many supply vents belong to this room. Use 0 for sensor-only rooms.",
+          "motion_enabled": "Optional. When enabled, motion sets the room Active for the configured timeout.",
+          "motion_entity_id": "Binary motion sensor used for motion-based active mode.",
+          "motion_timeout_minutes": "Optional. Inherit the zone/global default or choose a custom timeout.",
+          "Home Assistant area": "Optional when skipping; otherwise select the Home Assistant area for this room."
+        }
+      },
+      "room_vents": {
+        "title": "Register vents",
+        "description": "{vent_step_description}",
+        "sections": {
+          "Vent 1": {
+            "name": "Vent 1",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 2": {
+            "name": "Vent 2",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 3": {
+            "name": "Vent 3",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 4": {
+            "name": "Vent 4",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 5": {
+            "name": "Vent 5",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 6": {
+            "name": "Vent 6",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 7": {
+            "name": "Vent 7",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 8": {
+            "name": "Vent 8",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          }
+        }
+      },
+      "room_more": {
+        "title": "Add another room?",
+        "description": "You can add more rooms to this zone now or continue setup.",
+        "data": {
+          "add_another_room": "Add another room"
+        },
+        "data_description": {
+          "add_another_room": "Return to the room form to register another area and its vents."
+        }
+      },
+      "zone_more": {
+        "title": "Add another zone?",
+        "description": "You can add another thermostat zone now or finish setup.",
+        "data": {
+          "add_another_zone": "Add another zone"
+        },
+        "data_description": {
+          "add_another_zone": "Create another zone and add its rooms."
+        }
+      },
+      "reconfigure": {
+        "title": "Configure Flair Zoning",
+        "description": "Add, edit, or delete thermostat zones and zoning rooms.",
+        "data": {
+          "menu_action": "Action"
+        }
+      },
+      "delete_zone": {
+        "title": "Delete thermostat zone",
+        "description": "Select the thermostat zone to remove. Rooms in that zone are deleted with it.",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "delete_zone_confirm": {
+        "title": "Confirm delete zone",
+        "description": "Warning: deleting zone \"{zone_name}\" also permanently deletes all {room_count} room(s) in that zone. Control for those rooms stops immediately.",
+        "data": {
+          "I confirm deleting this zone and all of its rooms": "I confirm deleting this zone and all of its rooms"
+        }
+      },
+      "delete_room": {
+        "title": "Delete zoning room",
+        "description": "Select the zoning room to remove from Flair Zoning.",
+        "data": {
+          "room_id": "Room"
+        }
+      },
+      "delete_room_confirm": {
+        "title": "Confirm delete room",
+        "description": "This permanently deletes room \"{room_name}\" from Flair Zoning. Control for that room stops after confirmation.",
+        "data": {
+          "I confirm this deletion": "I confirm this deletion"
+        }
+      },
+      "edit_zone": {
+        "title": "Edit thermostat zone",
+        "description": "Change which climate and optional sensors are linked to this zone. HVAC mode and suspend settings are on the zone device entities.",
+        "data": {
+          "zone_id": "Zone",
+          "zone_name": "Zone name",
+          "climate_entity": "Climate entity",
+          "zone_static_pressure_entity_id": "Static pressure sensor (optional)",
+          "Home Assistant area": "Home Assistant area"
+        },
+        "data_description": {
+          "zone_static_pressure_entity_id": "Static pressure sensor for zone safety limits.",
+          "zone_name": "Name shown on the thermostat zone device.",
+          "climate_entity": "Climate entity that controls this zone.",
+          "Home Assistant area": "Home Assistant area for this zone. Rooms may reuse this area."
+        }
+      },
+      "edit_room": {
+        "title": "Edit zoning room",
+        "description": "Change which zone, area, and sensors are linked to this room. Vent wiring is on the next step.",
+        "data": {
+          "room_id": "Room",
+          "zone_id": "Thermostat zone",
+          "room_name": "Room name (optional)",
+          "temperature_entity_id": "Temperature sensor (optional)",
+          "set_point_source_entity_id": "Climate / thermostat for set-point (optional)",
+          "vent_count": "Number of vents",
+          "connection_lost_script_entity_id": "Connection lost script (optional)",
+          "motion_enabled": "Motion-based active mode (optional)",
+          "motion_entity_id": "Motion sensor (optional)",
+          "motion_timeout_minutes": "Motion timeout (minutes) (optional)",
+          "Home Assistant area": "Home Assistant area"
+        },
+        "data_description": {
+          "room_name": "Leave blank to keep the current name.",
+          "temperature_entity_id": "Temperature sensor used for room comfort readings.",
+          "set_point_source_entity_id": "Optional. When this thermostat's temperature target is changed by the user, this room's set-point syncs and the room becomes Active.",
+          "vent_count": "How many supply vents belong to this room. Use 0 for sensor-only rooms.",
+          "connection_lost_script_entity_id": "User-created script for connection-lost alerts.",
+          "motion_enabled": "Optional. When enabled, motion sets the room Active for the configured timeout.",
+          "motion_entity_id": "Binary motion sensor used for motion-based active mode.",
+          "motion_timeout_minutes": "Optional. Inherit the zone/global default or choose a custom timeout.",
+          "Home Assistant area": "Select the Home Assistant area for this room."
+        }
+      },
+      "edit_room_vents": {
+        "title": "Edit room vents",
+        "description": "{vent_step_description}",
+        "sections": {
+          "Vent 1": {
+            "name": "Vent 1",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 2": {
+            "name": "Vent 2",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 3": {
+            "name": "Vent 3",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 4": {
+            "name": "Vent 4",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 5": {
+            "name": "Vent 5",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 6": {
+            "name": "Vent 6",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 7": {
+            "name": "Vent 7",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 8": {
+            "name": "Vent 8",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          }
+        }
+      },
+      "add_zone": {
+        "title": "Add thermostat zone",
+        "description": "Create a new thermostat zone. You can create a new Home Assistant area from the area picker if needed.",
+        "data": {
+          "zone_name": "Zone name",
+          "climate_entity": "Climate entity",
+          "zone_static_pressure_entity_id": "Static pressure sensor (optional)",
+          "Home Assistant area": "Home Assistant area"
+        },
+        "data_description": {
+          "zone_name": "Name shown on the thermostat zone device.",
+          "climate_entity": "Climate entity that controls this zone.",
+          "zone_static_pressure_entity_id": "Static pressure sensor for zone safety limits.",
+          "Home Assistant area": "Home Assistant area for this zone. Rooms may reuse this area."
+        }
+      },
+      "add_room": {
+        "title": "Add zoning room",
+        "description": "Link a room to a zone. Register vents on the next step.",
+        "data": {
+          "zone_id": "Thermostat zone",
+          "room_name": "Room name (optional)",
+          "temperature_entity_id": "Temperature sensor (optional)",
+          "set_point_source_entity_id": "Climate / thermostat for set-point (optional)",
+          "vent_count": "Number of vents",
+          "connection_lost_script_entity_id": "Connection lost script (optional)",
+          "motion_enabled": "Motion-based active mode (optional)",
+          "motion_entity_id": "Motion sensor (optional)",
+          "motion_timeout_minutes": "Motion timeout (minutes) (optional)",
+          "Home Assistant area": "Home Assistant area"
+        },
+        "data_description": {
+          "room_name": "Leave blank to use the area name or a default.",
+          "temperature_entity_id": "Temperature sensor used for room comfort readings.",
+          "set_point_source_entity_id": "Optional. When this thermostat's temperature target is changed by the user, this room's set-point syncs and the room becomes Active.",
+          "vent_count": "How many supply vents belong to this room. Use 0 for sensor-only rooms.",
+          "connection_lost_script_entity_id": "User-created script for connection-lost alerts.",
+          "motion_enabled": "Optional. When enabled, motion sets the room Active for the configured timeout.",
+          "motion_entity_id": "Binary motion sensor used for motion-based active mode.",
+          "motion_timeout_minutes": "Optional. Inherit the zone/global default or choose a custom timeout.",
+          "Home Assistant area": "Select the Home Assistant area for this room."
+        }
+      },
+      "add_room_vents": {
+        "title": "Register room vents",
+        "description": "{vent_step_description}",
+        "sections": {
+          "Vent 1": {
+            "name": "Vent 1",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 2": {
+            "name": "Vent 2",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 3": {
+            "name": "Vent 3",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 4": {
+            "name": "Vent 4",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 5": {
+            "name": "Vent 5",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 6": {
+            "name": "Vent 6",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 7": {
+            "name": "Vent 7",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          },
+          "Vent 8": {
+            "name": "Vent 8",
+            "data": {
+              "Vent entity (required for Smart)": "Vent entity (required for Smart)",
+              "Zoning type (optional)": "Zoning type (optional)"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "flair_not_loaded": "The Flair integration must be installed and loaded first.",
+      "manual_mode_required": "Confirm the Flair structure is in Manual mode.",
+      "comfort_band_invalid": "Set-point must be between min and max.",
+      "comfort_range_invalid": "Min must be less than or equal to max.",
+      "room_needs_vent_or_sensor": "Each room needs at least one vent or temperature sensor.",
+      "required": "This field is required.",
+      "already_in_use": "This selection is already used by another zone or room.",
+      "vent_already_in_use": "One or more vent entities are already assigned to another room.",
+      "smart_vent_entity_required": "Select a Flair vent entity when Zoning type is Smart.",
+      "confirm_required": "Confirm deletion to continue.",
+      "max_restriction_ratio_invalid": "Max restriction ratio must be between 0.20 and 0.50.",
+      "max_restriction_ratio_ack_required": "Acknowledge HVAC risk to save a restriction ratio above one-third.",
+      "unknown": "Something went wrong. Check the Home Assistant logs for details."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one Flair Zoning configuration is allowed.",
+      "reconfigure_successful": "Configuration updated.",
+      "no_zones": "There are no thermostat zones to delete.",
+      "no_rooms": "There are no zoning rooms to delete."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Global options",
+        "description": "Update integration-wide defaults and tuning parameters.",
+        "data": {
+          "temperature_unit": "Temperature unit",
+          "default_set_point": "Default set point",
+          "default_min": "Default minimum",
+          "default_max": "Default maximum",
+          "set_point_threshold": "Set point threshold",
+          "connection_alert_grace_minutes": "Connection alert grace (minutes)",
+          "hvac_clash_debounce_minutes": "HVAC clash debounce (minutes)",
+          "duct_pressure_threshold_kpa": "Duct pressure threshold (kPa)",
+          "obstructed_back_pressure_weight": "Obstructed back pressure weight",
+          "max_restriction_ratio": "Max vent restriction ratio (default ~0.33)",
+          "max_restriction_ratio_risk_acked": "Acknowledge restriction ratio risk",
+          "eco_mode_enabled": "Eco mode enabled (global master)",
+          "outdoor_temperature_entity_id": "Outdoor temperature sensor (optional)",
+          "eco_mode_default": "Default Eco mode for zones and rooms",
+          "eco_cooling_delta": "Eco cooling delta",
+          "runtime_retention_days": "Runtime retention (days)",
+          "control_interval_seconds": "Control interval (seconds)",
+          "motion_timeout_minutes_default": "Motion timeout default (minutes)",
+          "hvac_clash_script_entity_id": "HVAC clash script (optional)"
+        },
+        "data_description": {
+          "hvac_clash_script_entity_id": "User-created script for HVAC clash alerts.",
+          "max_restriction_ratio": "Fraction of zone vents that may be Closed (weight sum). Default one-third. Raising above 1/3 requires acknowledging HVAC risk.",
+          "max_restriction_ratio_risk_acked": "Required when max restriction ratio is greater than one-third."
+        }
+      }
+    },
+    "error": {
+      "comfort_band_invalid": "Set-point must be between min and max.",
+      "comfort_range_invalid": "Min must be less than or equal to max.",
+      "max_restriction_ratio_invalid": "Max restriction ratio must be between 0.20 and 0.50.",
+      "max_restriction_ratio_ack_required": "Acknowledge HVAC risk to save a restriction ratio above one-third.",
+      "outdoor_temperature_entity_id": "Required for outdoor-temperature Eco cooling decisions. Rooms and zones can inherit or override the default.",
+      "eco_mode_default": "Default used when zone Eco mode is set to inherit."
+    }
+  },
+  "issues": {
+    "flair_not_loaded": {
+      "title": "Flair integration not loaded",
+      "description": "Install and configure the Flair integration before using vent zoning."
+    },
+    "flair_not_manual": {
+      "title": "Flair structure not in Manual mode",
+      "description": "Set the Flair structure system mode to Manual. Vent commands are paused until then."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "structure_manual_ok": {
+        "name": "Structure manual ok"
+      }
+    }
+  }
+}

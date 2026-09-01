@@ -1,0 +1,92 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Setup Adaptive Zoning",
+        "description": "Configure your first zone and link a climate (thermostat) entity."
+      },
+      "zone": {
+        "title": "Create Zone",
+        "description": "Define a zone (HVAC system segment)."
+      },
+      "room": {
+        "title": "Create Room",
+        "description": "Add a room to the zone."
+      }
+    },
+    "error": {
+      "already_configured": "Adaptive Zoning is already configured on this Home Assistant instance.",
+      "invalid_entity": "Invalid entity selected.",
+      "no_climate_entities": "No climate (thermostat) entities found. Please set up a thermostat first.",
+      "no_areas": "No Areas found. Please create at least one Area in Home Assistant."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adaptive Zoning Options",
+        "description": "Adjust global settings or manage zones/rooms."
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "adaptive_zoning_room_active": {
+        "name": "{room_name} Active",
+        "state": {
+          "on": "Active",
+          "off": "Inactive"
+        }
+      }
+    },
+    "sensor": {
+      "adaptive_zoning_room_comfort": {
+        "name": "{room_name} Comfort Level",
+        "state": {
+          "at_target": "At Target",
+          "cold": "Cold",
+          "hot": "Hot"
+        }
+      },
+      "adaptive_zoning_zone_hvac_action": {
+        "name": "{zone_name} HVAC Action",
+        "state": {
+          "heating": "Heating",
+          "cooling": "Cooling",
+          "fan_only": "Fan Only",
+          "idle": "Idle",
+          "off": "Off"
+        }
+      }
+    },
+    "climate": {
+      "adaptive_zoning_room": {
+        "name": "{room_name} Climate"
+      }
+    }
+  },
+  "services": {
+    "regenerate_lovelace": {
+      "name": "Regenerate Lovelace",
+      "description": "Regenerate dashboard YAML fragments after adding/renaming zones or rooms."
+    },
+    "reapply_global_settings": {
+      "name": "Reapply Global Settings",
+      "description": "Push global settings to all zones/rooms that inherit them."
+    },
+    "set_vent_position": {
+      "name": "Set Vent Position",
+      "description": "Manually override a vent position.",
+      "fields": {
+        "entity_id": {
+          "name": "Vent Entity",
+          "description": "The cover entity to command."
+        },
+        "position": {
+          "name": "Position",
+          "description": "Target position (0-100%)."
+        }
+      }
+    }
+  }
+}

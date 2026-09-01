@@ -1,0 +1,1 @@
+0.3.57 remove unused climate-hvac-modes snowflake from room thermostat cards
