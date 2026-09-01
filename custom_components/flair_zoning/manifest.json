@@ -1,0 +1,14 @@
+{
+  "domain": "flair_zoning",
+  "name": "Flair Zoning",
+  "after_dependencies": ["http", "lovelace"],
+  "codeowners": ["@local"],
+  "config_flow": true,
+  "dependencies": ["flair", "recorder"],
+  "documentation": "https://github.com/example/flair-vent-zoning",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/example/flair-vent-zoning/issues",
+  "requirements": [],
+  "version": "0.3.231"
+}
