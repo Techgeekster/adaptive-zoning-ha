@@ -18,7 +18,8 @@
       "already_configured": "Adaptive Zoning is already configured on this Home Assistant instance.",
       "invalid_entity": "Invalid entity selected.",
       "no_climate_entities": "No climate (thermostat) entities found. Please set up a thermostat first.",
-      "no_areas": "No Areas found. Please create at least one Area in Home Assistant."
+      "no_areas": "No Areas found. Please create at least one Area in Home Assistant.",
+      "zoning_control_ack_required": "You must confirm that Adaptive Zoning will control vents and thermostat to proceed."
     }
   },
   "options": {
