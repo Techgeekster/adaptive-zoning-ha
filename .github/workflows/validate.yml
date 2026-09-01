@@ -1,0 +1,77 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate manifest and structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifest.json
+        run: |
+          set -e
+          MANIFEST="custom_components/adaptive_zoning/manifest.json"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "ERROR: $MANIFEST not found"
+            exit 1
+          fi
+
+          # Check required fields
+          python3 << 'EOF'
+          import json
+          with open("custom_components/adaptive_zoning/manifest.json") as f:
+            data = json.load(f)
+
+          required = ["domain", "name", "codeowners", "config_flow", "documentation", "homeassistant", "integration_type", "iot_class", "issue_tracker", "requirements", "version"]
+          missing = [k for k in required if k not in data]
+          if missing:
+            print(f"ERROR: Missing required fields: {missing}")
+            exit(1)
+
+          if data["domain"] != "adaptive_zoning":
+            print(f"ERROR: domain must be 'adaptive_zoning', got '{data['domain']}'")
+            exit(1)
+
+          print(f"✓ Manifest valid (v{data['version']})")
+          EOF
+
+      - name: Check brand assets
+        run: |
+          if [ ! -f "brand/icon.png" ] && [ ! -f "brand/icon.jpg" ]; then
+            echo "WARNING: No brand/icon.png or brand/icon.jpg found"
+          else
+            echo "✓ Brand icon present"
+          fi
+
+      - name: Check README
+        run: |
+          if [ ! -f "README.md" ]; then
+            echo "ERROR: README.md not found"
+            exit 1
+          fi
+          echo "✓ README.md present"
+
+      - name: Check integration folder
+        run: |
+          if [ ! -d "custom_components/adaptive_zoning" ]; then
+            echo "ERROR: custom_components/adaptive_zoning not found"
+            exit 1
+          fi
+          if [ ! -f "custom_components/adaptive_zoning/__init__.py" ]; then
+            echo "ERROR: __init__.py not found in custom_components/adaptive_zoning"
+            exit 1
+          fi
+          echo "✓ Integration structure valid"
+
+      - name: Check for __pycache__
+        run: |
+          if find custom_components -type d -name __pycache__; then
+            echo "ERROR: __pycache__ directories should not be committed"
+            exit 1
+          fi
+          echo "✓ No __pycache__ in repo"

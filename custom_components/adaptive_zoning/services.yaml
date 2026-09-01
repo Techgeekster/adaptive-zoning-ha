@@ -1,0 +1,66 @@
+set_room_active:
+  name: Set room active
+  description: Explicitly set a zoning room Active or Inactive (automation reason when on).
+  fields:
+    room_id:
+      name: Room ID
+      description: Stored room_id from the Flair Zoning configuration.
+      required: true
+      selector:
+        text:
+    active:
+      name: Active
+      description: Whether the room should be Active.
+      required: true
+      selector:
+        boolean:
+
+return_room_to_auto:
+  name: Return room to auto
+  description: Clear user overrides and restore schedule-driven set-point and active state.
+  fields:
+    room_id:
+      name: Room ID
+      description: Stored room_id from the Flair Zoning configuration.
+      required: true
+      selector:
+        text:
+
+regenerate_lovelace:
+  name: Regenerate Lovelace
+  description: Rewrite generated Lovelace templates (including the Scheduling view) from Store.
+
+reapply_global_settings:
+  name: Re-apply global settings
+  description: >-
+    Reset every zone and room policy inheritable override to inherit (thresholds,
+    fallbacks, motion timeout, open-response, safety fields). Does not change
+    global values, schedules, room/zone set-point/min/max, or transient user
+    overrides (set-point hold, Bypass eco, thermostat/fan holds, vent locks).
+  fields:
+    confirm:
+      name: Confirm
+      description: Must be true to run the reset.
+      required: true
+      selector:
+        boolean:
+
+reapply_zone_settings:
+  name: Re-apply zone settings
+  description: >-
+    Reset inheritable policy overrides for rooms in one zone to inherit. Does not
+    change that zone's overrides, global values, set-point/min/max, or transient
+    user overrides.
+  fields:
+    zone_id:
+      name: Zone ID
+      description: Stored zone_id from the Flair Zoning configuration.
+      required: true
+      selector:
+        text:
+    confirm:
+      name: Confirm
+      description: Must be true to run the reset.
+      required: true
+      selector:
+        boolean:
