@@ -1,4 +1,4 @@
-"""Config flow for Flair Zoning."""
+"""Config flow for Adaptive Zoning."""
 
 from __future__ import annotations
 
@@ -46,7 +46,6 @@ from .const import (
     VENT_STEP_DESCRIPTION,
 )
 from .device_registry import async_cleanup_orphan_zone_room_registry
-from .flair_bridge import FLAIR_DOMAIN
 from .models import (
     GlobalOptions,
     HvacMode,
@@ -104,8 +103,10 @@ _LOGGER.debug(
     _TRANSLATIONS_FILE.is_file(),
 )
 
-CONF_MANUAL_ACK = "manual_mode_ack"
+CONF_ZONING_CONTROL_ENABLED = "zoning_control_enabled"
 CONF_TEMPERATURE_UNIT = "temperature_unit"
+# Deprecated: CONF_MANUAL_ACK renamed to CONF_ZONING_CONTROL_ENABLED
+CONF_MANUAL_ACK = CONF_ZONING_CONTROL_ENABLED
 CONF_ZONE_NAME = "zone_name"
 CONF_CLIMATE_ENTITY = "climate_entity"
 CONF_AREA_ID = "Home Assistant area"
@@ -176,7 +177,7 @@ CONF_OPEN_RESPONSE = "open_window_door_response"
 # Friendly labels and in-field placeholders for config-flow fields.
 # Schema descriptions include `label` so the UI never falls back to raw field keys.
 FORM_FIELD_PLACEHOLDERS: dict[str, str] = {
-    CONF_MANUAL_ACK: "I confirm the Flair structure is in Manual mode",
+    CONF_ZONING_CONTROL_ENABLED: "I understand that Adaptive Zoning will control vents and thermostat",
     CONF_SKIP_ROOM: "Skip room setup for now (optional)",
     CONF_MENU_ACTION: "Action",
     CONF_CONFIRM_DELETE: "I confirm this deletion",
@@ -358,14 +359,7 @@ def _vent_count_selector(*, min_vents: int = 0) -> SelectSelector:
     )
 
 
-def _flair_loaded(hass) -> bool:
-    return any(
-        entry.domain == FLAIR_DOMAIN and entry.state == ConfigEntryState.LOADED
-        for entry in hass.config_entries.async_entries()
-    )
-
-
-class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class AdaptiveZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle config, reconfigure, and sub-flows for zones and rooms."""
 
     VERSION = 1
@@ -387,25 +381,23 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> FlairVentZoningOptionsFlow:
+    def async_get_options_flow(config_entry: ConfigEntry) -> AdaptiveZoningOptionsFlow:
         """Return the options flow handler."""
-        return FlairVentZoningOptionsFlow(config_entry)
+        return AdaptiveZoningOptionsFlow(config_entry)
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Start initial setup with Flair prerequisite check."""
+        """Start initial setup and confirm zoning control is enabled."""
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
 
         errors: dict[str, str] = {}
         if user_input is not None:
-            if not _flair_loaded(self.hass):
-                errors["base"] = "flair_not_loaded"
-            elif not user_input.get(CONF_MANUAL_ACK):
-                errors["base"] = "manual_mode_required"
+            if not user_input.get(CONF_ZONING_CONTROL_ENABLED):
+                errors["base"] = "zoning_control_ack_required"
             else:
-                self._flow_data[CONF_MANUAL_ACK] = True
+                self._flow_data[CONF_ZONING_CONTROL_ENABLED] = True
                 return await self.async_step_zone()
 
         return self.async_show_form(
@@ -1928,7 +1920,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         global_options: GlobalOptions,
     ) -> dict[str, str]:
         """Backward-compatible alias for room form description placeholders."""
-        return FlairVentZoningConfigFlow._room_form_description_placeholders(
+        return AdaptiveZoningConfigFlow._room_form_description_placeholders(
             global_options
         )
 
@@ -2162,7 +2154,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         global_options: GlobalOptions,
     ) -> dict[str, str]:
         """Require a value when override is selected."""
-        return FlairVentZoningConfigFlow._validate_override_source_input(
+        return AdaptiveZoningConfigFlow._validate_override_source_input(
             user_input,
             global_options,
         )
@@ -2498,7 +2490,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         Use ``errors["base"]`` string translation keys only. Nested dicts under
         section keys render as ``[object Object]`` in HA's ha-form banner.
         """
-        sanitized = FlairVentZoningConfigFlow._sanitize_vent_input(user_input)
+        sanitized = AdaptiveZoningConfigFlow._sanitize_vent_input(user_input)
         errors: dict[str, Any] = {}
         vent_count = int(sanitized.get(CONF_VENT_COUNT, 0) or 0)
         if vent_count < min_vents:
@@ -2881,7 +2873,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
 
-class FlairVentZoningOptionsFlow(config_entries.OptionsFlow):
+class AdaptiveZoningOptionsFlow(config_entries.OptionsFlow):
     """Handle global integration options."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
@@ -2905,7 +2897,7 @@ class FlairVentZoningOptionsFlow(config_entries.OptionsFlow):
         coordinator = self.hass.data[DOMAIN][self._config_entry.entry_id]
         errors: dict[str, str] = {}
         if user_input is not None:
-            global_options = FlairVentZoningConfigFlow._global_options_from_input(
+            global_options = AdaptiveZoningConfigFlow._global_options_from_input(
                 self, user_input, coordinator.config.global_options
             )
             errors.update(validate_global_comfort_band(global_options))
@@ -2939,15 +2931,15 @@ class FlairVentZoningOptionsFlow(config_entries.OptionsFlow):
                 _required_key(
                     CONF_DEFAULT_SET_POINT,
                     options.default_set_point,
-                ): FlairVentZoningConfigFlow._comfort_number_selector(),
+                ): AdaptiveZoningConfigFlow._comfort_number_selector(),
                 _required_key(
                     CONF_DEFAULT_MIN,
                     options.default_min,
-                ): FlairVentZoningConfigFlow._comfort_number_selector(),
+                ): AdaptiveZoningConfigFlow._comfort_number_selector(),
                 _required_key(
                     CONF_DEFAULT_MAX,
                     options.default_max,
-                ): FlairVentZoningConfigFlow._comfort_number_selector(),
+                ): AdaptiveZoningConfigFlow._comfort_number_selector(),
                 _required_key(
                     "set_point_threshold",
                     options.set_point_threshold,
@@ -3037,6 +3029,6 @@ class FlairVentZoningOptionsFlow(config_entries.OptionsFlow):
                     options.hvac_clash_script_entity_id
                     if options.hvac_clash_script_entity_id
                     else vol.UNDEFINED,
-                ): FlairVentZoningConfigFlow._entity_selector(domain="script"),
+                ): AdaptiveZoningConfigFlow._entity_selector(domain="script"),
             }
         )
