@@ -9,6 +9,8 @@ jobs:
   validate:
     name: Validate manifest and structure
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
