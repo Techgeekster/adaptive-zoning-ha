@@ -1169,18 +1169,25 @@ def _zone_room_set_points(
 async def async_run_demand_call_stage(
     coordinator: FlairZoningCoordinator,
 ) -> bool:
-    """Drive the zone thermostat only when a room is outside its threshold.
+    """Nudge the zone thermostat when a room needs conditioning (FR-015k).
 
-    Cool → lowest set-point among rooms outside active/inactive threshold (cool side).
-    Heat → highest set-point among rooms outside threshold (heat side).
-    Heat/cool → cool/heat targets from those out-of-band rooms.
-    No room outside threshold → raise/lower climate target past ambient so the
-    call stops (do not hold a stale room set-point).
+    Room sensors decide *whether* to call; the linked climate's own ambient
+    decides *how far* to nudge so Nest/ecobee actually runs:
 
-    Writes are pending-attributed so they never start user thermostat override
-    and never overwrite room set-points or user holds.
+    - Cool demand → target below climate current by threshold+1°
+    - Heat demand → target above climate current by threshold+1°
+
+    Setting only the cold room's set-point fails when the thermostat sensor is
+    already warmer than that set-point (common with remote room sensors).
+
+    No room outside threshold → park climate past ambient so the call stops.
+    Writes are pending-attributed so they never start user thermostat override.
     """
     dirty = False
+    offset = (
+        float(coordinator.config.global_options.set_point_threshold)
+        + DEMAND_CALL_OFFSET_EXTRA
+    )
 
     for zone_id, zone in coordinator.config.zones.items():
         runtime = zone.runtime_state
@@ -1221,8 +1228,6 @@ async def async_run_demand_call_stage(
         side = zone_demand_side(coordinator, zone)
         # No room outside its active/inactive threshold — satisfy climate so
         # Nest/ecobee does not keep calling on a stale room set-point.
-        # Always runs: room UI set-point edits (e.g. Tia Office) do not start
-        # thermostat override; parking here only stops unnecessary conditioning.
         if side is None:
             if await _async_satisfy_climate_no_demand(coordinator, zone):
                 dirty = True
@@ -1238,196 +1243,117 @@ async def async_run_demand_call_stage(
                 dirty = True
             continue
 
-        # Ensure physical climate mode matches zone mode.
-        if zone.hvac_mode in (HvacMode.COOL, HvacMode.HEAT):
-            if await _async_ensure_climate_mode(coordinator, zone, zone.hvac_mode):
-                dirty = True
+        # Ensure physical climate mode matches zone mode (incl. heat_cool).
+        if await _async_ensure_climate_mode(coordinator, zone, zone.hvac_mode):
+            dirty = True
 
         climate = coordinator.bridge.read_climate_snapshot(zone.climate_entity_id)
         if climate is None:
             continue
 
-        lowest = min(demand_points)
-        highest = max(demand_points)
+        # Already calling the right direction — leave Nest alone.
+        if _hvac_action_matches(climate.get("hvac_action"), side):
+            runtime.demand_call_active = True
+            continue
+
+        current = climate.get("current_temperature")
+        if current is None:
+            continue
+        current_f = float(current)
+
+        if side == "cool":
+            nudge = current_f - offset
+        else:
+            nudge = current_f + offset
+
         high = climate.get("target_temp_high")
         low = climate.get("target_temp_low")
         dual = high is not None or low is not None
 
-        if zone.hvac_mode == HvacMode.COOL:
-            if side != "cool":
-                if await _async_satisfy_climate_no_demand(coordinator, zone):
-                    dirty = True
-                continue
-            target = lowest
-            if dual:
-                new_high = target
-                new_low = float(low) if low is not None else None
-                if new_low is not None and new_low >= new_high:
+        if dual:
+            if side == "cool":
+                new_high = nudge
+                new_low = float(low) if low is not None else new_high - 2.0
+                if new_high - new_low < 2.0:
                     new_low = new_high - 2.0
-                if high is not None and abs(float(high) - new_high) < 0.05:
-                    continue
-                ok = await coordinator.bridge.async_set_climate_temperature(
-                    zone.climate_entity_id,
-                    target_temp_high=new_high,
-                    target_temp_low=new_low,
-                )
-                if ok:
-                    mark_pending_write(
-                        coordinator,
-                        zone.climate_entity_id,
-                        "target_temp_high",
-                        (new_low, new_high),
-                    )
-                    runtime.demand_call_active = True
-                    dirty = True
-                    _LOGGER.info(
-                        "Zone %s thermostat cool→lowest out-of-band room SP %s",
-                        zone_id,
-                        new_high,
-                    )
             else:
-                existing = climate.get("temperature")
-                if existing is not None and abs(float(existing) - target) < 0.05:
-                    continue
-                ok = await coordinator.bridge.async_set_climate_temperature(
-                    zone.climate_entity_id,
-                    temperature=target,
-                )
-                if ok:
-                    mark_pending_write(
-                        coordinator,
-                        zone.climate_entity_id,
-                        "temperature",
-                        target,
-                    )
-                    runtime.demand_call_active = True
-                    dirty = True
-                    _LOGGER.info(
-                        "Zone %s thermostat cool→lowest out-of-band room SP %s",
-                        zone_id,
-                        target,
-                    )
-
-        elif zone.hvac_mode == HvacMode.HEAT:
-            if side != "heat":
-                if await _async_satisfy_climate_no_demand(coordinator, zone):
-                    dirty = True
-                continue
-            target = highest
-            if dual:
-                new_low = target
-                new_high = float(high) if high is not None else None
-                if new_high is not None and new_low >= new_high:
+                new_low = nudge
+                new_high = float(high) if high is not None else new_low + 2.0
+                if new_high - new_low < 2.0:
                     new_high = new_low + 2.0
-                if low is not None and abs(float(low) - new_low) < 0.05:
-                    continue
-                ok = await coordinator.bridge.async_set_climate_temperature(
-                    zone.climate_entity_id,
-                    target_temp_high=new_high,
-                    target_temp_low=new_low,
+            if (
+                low is not None
+                and high is not None
+                and abs(float(low) - new_low) < 0.05
+                and abs(float(high) - new_high) < 0.05
+            ):
+                runtime.demand_call_active = True
+                continue
+            if not runtime.demand_call_active:
+                runtime.saved_target_temp_high = (
+                    float(high) if high is not None else None
                 )
-                if ok:
-                    mark_pending_write(
-                        coordinator,
-                        zone.climate_entity_id,
-                        "target_temp_low",
-                        (new_low, new_high),
-                    )
-                    runtime.demand_call_active = True
-                    dirty = True
-                    _LOGGER.info(
-                        "Zone %s thermostat heat→highest out-of-band room SP %s",
-                        zone_id,
-                        new_low,
-                    )
-            else:
-                existing = climate.get("temperature")
-                if existing is not None and abs(float(existing) - target) < 0.05:
-                    continue
-                ok = await coordinator.bridge.async_set_climate_temperature(
-                    zone.climate_entity_id,
-                    temperature=target,
+                runtime.saved_target_temp_low = (
+                    float(low) if low is not None else None
                 )
-                if ok:
-                    mark_pending_write(
-                        coordinator,
-                        zone.climate_entity_id,
-                        "temperature",
-                        target,
-                    )
-                    runtime.demand_call_active = True
-                    dirty = True
-                    _LOGGER.info(
-                        "Zone %s thermostat heat→highest out-of-band room SP %s",
-                        zone_id,
-                        target,
-                    )
-
-        else:  # HEAT_COOL
-            cool_pts = _zone_demand_set_points(coordinator, zone, "cool") or demand_points
-            heat_pts = _zone_demand_set_points(coordinator, zone, "heat") or demand_points
-            cool_target = min(cool_pts)
-            heat_target = max(heat_pts)
-            # Nest requires heat (low) < cool (high). Prefer cool=lowest /
-            # heat=highest when that spans a valid band; otherwise use the
-            # room set-point span (min→heat, max→cool).
-            if heat_target >= cool_target:
-                heat_target, cool_target = min(demand_points), max(demand_points)
-            if abs(cool_target - heat_target) < 0.5:
-                cool_target = heat_target + 2.0
-            if dual:
-                if (
-                    low is not None
-                    and high is not None
-                    and abs(float(low) - heat_target) < 0.05
-                    and abs(float(high) - cool_target) < 0.05
-                ):
-                    continue
-                ok = await coordinator.bridge.async_set_climate_temperature(
+                runtime.saved_target_temperature = climate.get("temperature")
+            ok = await coordinator.bridge.async_set_climate_temperature(
+                zone.climate_entity_id,
+                target_temp_high=new_high,
+                target_temp_low=new_low,
+            )
+            if ok:
+                mark_pending_write(
+                    coordinator,
                     zone.climate_entity_id,
-                    target_temp_high=cool_target,
-                    target_temp_low=heat_target,
+                    "target_temp_high" if side == "cool" else "target_temp_low",
+                    (new_low, new_high),
                 )
-                if ok:
-                    mark_pending_write(
-                        coordinator,
-                        zone.climate_entity_id,
-                        "target_temp_high",
-                        (heat_target, cool_target),
-                    )
-                    runtime.demand_call_active = True
-                    dirty = True
-                    _LOGGER.info(
-                        "Zone %s thermostat heat/cool→%s/%s",
-                        zone_id,
-                        heat_target,
-                        cool_target,
-                    )
-            else:
-                # Single-target climates: drive the demanded side.
-                target = cool_target if side == "cool" else heat_target
-                existing = climate.get("temperature")
-                if existing is not None and abs(float(existing) - target) < 0.05:
-                    continue
-                ok = await coordinator.bridge.async_set_climate_temperature(
+                runtime.demand_call_active = True
+                dirty = True
+                _LOGGER.info(
+                    "Zone %s demand-call %s nudge->low=%s high=%s (ambient=%s)",
+                    zone_id,
+                    side,
+                    new_low,
+                    new_high,
+                    current_f,
+                )
+        else:
+            existing = climate.get("temperature")
+            if existing is not None and abs(float(existing) - nudge) < 0.05:
+                runtime.demand_call_active = True
+                continue
+            if not runtime.demand_call_active:
+                runtime.saved_target_temperature = (
+                    float(existing) if existing is not None else None
+                )
+                runtime.saved_target_temp_high = (
+                    float(high) if high is not None else None
+                )
+                runtime.saved_target_temp_low = (
+                    float(low) if low is not None else None
+                )
+            ok = await coordinator.bridge.async_set_climate_temperature(
+                zone.climate_entity_id,
+                temperature=nudge,
+            )
+            if ok:
+                mark_pending_write(
+                    coordinator,
                     zone.climate_entity_id,
-                    temperature=target,
+                    "temperature",
+                    nudge,
                 )
-                if ok:
-                    mark_pending_write(
-                        coordinator,
-                        zone.climate_entity_id,
-                        "temperature",
-                        target,
-                    )
-                    runtime.demand_call_active = True
-                    dirty = True
-                    _LOGGER.info(
-                        "Zone %s thermostat heat/cool→%s (%s)",
-                        zone_id,
-                        target,
-                        side,
-                    )
+                runtime.demand_call_active = True
+                dirty = True
+                _LOGGER.info(
+                    "Zone %s demand-call %s nudge->%s (ambient=%s)",
+                    zone_id,
+                    side,
+                    nudge,
+                    current_f,
+                )
 
     return dirty
 

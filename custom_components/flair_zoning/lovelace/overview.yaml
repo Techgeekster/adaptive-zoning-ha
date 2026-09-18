@@ -2,7 +2,7 @@ title: "Overview"
 path: "overview"
 cards:
   - type: markdown
-    content: "## Flair Zoning\\n\\n### Zones\\n- **Main**\\n- **Upstairs**\\n\\n### Rooms\\n- **Basement Common**\\n- **Basement Master Bed**\\n- **Basement Spare Room**\\n- **Cody Office**\\n- **Family Room**\\n- **Guest Room**\\n- **Kitchen**\\n- **Laundry Room**\\n- **Living Room**\\n- **Master Bath**\\n- **Master Bed**\\n- **Master Closet**\\n- **Tia Office**\\n- **Upper Guest Bathroom**\\n- **Upstairs Hallway**"
+    content: "## Flair Zoning\\n\\n### Zones\\n_No zones yet_\\n\\n### Rooms\\n_No rooms yet_"
   - type: entities
     title: "Structure"
     entities:

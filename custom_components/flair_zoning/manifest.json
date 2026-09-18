@@ -2,13 +2,13 @@
   "domain": "flair_zoning",
   "name": "Flair Zoning",
   "after_dependencies": ["http", "lovelace"],
-  "codeowners": ["@local"],
+  "codeowners": ["@Techgeekster"],
   "config_flow": true,
   "dependencies": ["flair", "recorder"],
-  "documentation": "https://github.com/example/flair-vent-zoning",
+  "documentation": "https://github.com/Techgeekster/adaptive-zoning-ha",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/example/flair-vent-zoning/issues",
+  "issue_tracker": "https://github.com/Techgeekster/adaptive-zoning-ha/issues",
   "requirements": [],
-  "version": "0.3.231"
+  "version": "0.3.237"
 }
