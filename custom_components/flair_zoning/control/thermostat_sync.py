@@ -1171,17 +1171,14 @@ async def async_run_demand_call_stage(
 ) -> bool:
     """Nudge the zone thermostat when a room needs conditioning (FR-015k).
 
-    Room sensors decide *whether* to call; the linked climate's own ambient
-    decides *how far* to nudge so Nest/ecobee actually runs:
+    Room sensors decide *whether* to call. The write target is the demanding
+    room's set-point, clamped so it is always past the linked climate's own
+    ambient (cool: ≤ ambient−threshold−1°; heat: ≥ ambient+threshold+1°).
 
-    - Cool demand → target below climate current by threshold+1°
-    - Heat demand → target above climate current by threshold+1°
-
-    Setting only the cold room's set-point fails when the thermostat sensor is
-    already warmer than that set-point (common with remote room sensors).
-
-    No room outside threshold → park climate past ambient so the call stops.
-    Writes are pending-attributed so they never start user thermostat override.
+    That covers remote rooms: Nest in the hallway can already be near its
+    set-point while Master Bed is still far above/below — ambient-only nudges
+    of a couple degrees leave Nest idle; room set-point pulls Nest hard enough
+    to move air.
     """
     dirty = False
     offset = (
@@ -1190,6 +1187,8 @@ async def async_run_demand_call_stage(
     )
 
     for zone_id, zone in coordinator.config.zones.items():
+        # Zone-agnostic: Main, Upstairs, and any future zone share this path.
+        # Mode coverage: HEAT (heat side), COOL (cool side), HEAT_COOL (both).
         runtime = zone.runtime_state
 
         if runtime.open_response_applied_mode:
@@ -1260,35 +1259,54 @@ async def async_run_demand_call_stage(
         if current is None:
             continue
         current_f = float(current)
+        room_sp = min(demand_points) if side == "cool" else max(demand_points)
 
+        # Drive toward the demanding room's set-point, but always past Nest's
+        # own ambient so equipment actually runs (remote-room case: Nest
+        # hallway can be satisfied while Master Bed is still far off).
         if side == "cool":
-            nudge = current_f - offset
+            nudge = min(float(room_sp), current_f - offset)
+            if nudge >= current_f - 0.05:
+                nudge = current_f - offset
         else:
-            nudge = current_f + offset
+            nudge = max(float(room_sp), current_f + offset)
+            if nudge <= current_f + 0.05:
+                nudge = current_f + offset
 
         high = climate.get("target_temp_high")
         low = climate.get("target_temp_low")
         dual = high is not None or low is not None
+        # Nest heat/cool typically needs ≥3°F between low and high.
+        band = 3.0
 
         if dual:
             if side == "cool":
                 new_high = nudge
-                new_low = float(low) if low is not None else new_high - 2.0
-                if new_high - new_low < 2.0:
-                    new_low = new_high - 2.0
+                new_low = float(low) if low is not None else new_high - band
+                if new_high - new_low < band:
+                    new_low = new_high - band
             else:
                 new_low = nudge
-                new_high = float(high) if high is not None else new_low + 2.0
-                if new_high - new_low < 2.0:
-                    new_high = new_low + 2.0
+                new_high = float(high) if high is not None else new_low + band
+                if new_high - new_low < band:
+                    new_high = new_low + band
             if (
                 low is not None
                 and high is not None
                 and abs(float(low) - new_low) < 0.05
                 and abs(float(high) - new_high) < 0.05
             ):
-                runtime.demand_call_active = True
-                continue
+                # Targets already set, but Nest is idle — keep pushing past
+                # ambient so a satisfied Nest sensor cannot stall remote rooms.
+                if side == "cool" and current_f <= float(high) + 0.25:
+                    new_high = current_f - offset
+                    new_low = new_high - band
+                elif side == "heat" and current_f >= float(low) - 0.25:
+                    new_low = current_f + offset
+                    new_high = new_low + band
+                else:
+                    runtime.demand_call_active = True
+                    continue
             if not runtime.demand_call_active:
                 runtime.saved_target_temp_high = (
                     float(high) if high is not None else None
@@ -1312,18 +1330,26 @@ async def async_run_demand_call_stage(
                 runtime.demand_call_active = True
                 dirty = True
                 _LOGGER.info(
-                    "Zone %s demand-call %s nudge->low=%s high=%s (ambient=%s)",
+                    "Zone %s demand-call %s nudge->low=%s high=%s "
+                    "(ambient=%s room_sp=%s)",
                     zone_id,
                     side,
                     new_low,
                     new_high,
                     current_f,
+                    room_sp,
                 )
         else:
             existing = climate.get("temperature")
             if existing is not None and abs(float(existing) - nudge) < 0.05:
-                runtime.demand_call_active = True
-                continue
+                # Idle with target stuck at Nest ambient — push further.
+                if side == "cool" and current_f <= float(existing) + 0.25:
+                    nudge = current_f - offset
+                elif side == "heat" and current_f >= float(existing) - 0.25:
+                    nudge = current_f + offset
+                else:
+                    runtime.demand_call_active = True
+                    continue
             if not runtime.demand_call_active:
                 runtime.saved_target_temperature = (
                     float(existing) if existing is not None else None
@@ -1348,11 +1374,12 @@ async def async_run_demand_call_stage(
                 runtime.demand_call_active = True
                 dirty = True
                 _LOGGER.info(
-                    "Zone %s demand-call %s nudge->%s (ambient=%s)",
+                    "Zone %s demand-call %s nudge->%s (ambient=%s room_sp=%s)",
                     zone_id,
                     side,
                     nudge,
                     current_f,
+                    room_sp,
                 )
 
     return dirty
