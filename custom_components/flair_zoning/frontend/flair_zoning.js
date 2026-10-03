@@ -29,7 +29,7 @@
   const DOMAIN = "flair_zoning";
   const NOT_RUNNING = "NOT_RUNNING";
   const FILES_BASE = "/flair_zoning_files";
-  const FILES_VERSION = "0.3.235";
+  const FILES_VERSION = "0.3.240";
   const LOADER_VERSION = "0.3.235";
 
   function filesVersion() {

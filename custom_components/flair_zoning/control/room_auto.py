@@ -146,6 +146,7 @@ def return_room_to_auto(
         runtime,
         zone=zone,
         global_options=global_options,
+        reset_set_point=False,
     ):
         dirty = True
         if previous_active != room.active:

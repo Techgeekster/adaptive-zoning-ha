@@ -307,6 +307,7 @@ def apply_room_schedule_block(
                 runtime,
                 zone=zone,
                 global_options=coordinator.config.global_options,
+                reset_set_point=False,
             ):
                 dirty = True
                 if previous_active != room.active:
@@ -364,6 +365,7 @@ def apply_room_schedule_block(
             runtime,
             zone=zone,
             global_options=coordinator.config.global_options,
+            reset_set_point=False,
         ):
             dirty = True
             if previous_active != room.active:
@@ -580,13 +582,29 @@ def _expire_room_active_hold(
             room.room_id,
         )
     else:
-        from .comfort import deactivate_room_and_reset_to_zone
+        from .comfort import (
+            apply_schedule_temperature_targets,
+            deactivate_room_and_reset_to_zone,
+        )
 
+        block = result_now.block
+        if block is not None:
+            set_point = resolve_block_set_point(
+                block, zone.hvac_mode if zone is not None else None
+            )
+            apply_schedule_temperature_targets(
+                room,
+                set_point=set_point,
+                min_temp=block.min,
+                max_temp=block.max,
+                schedule_override_active=False,
+            )
         if deactivate_room_and_reset_to_zone(
             room,
             runtime,
             zone=zone,
             global_options=coordinator.config.global_options,
+            reset_set_point=block is None,
         ):
             dirty = True
             _LOGGER.info(

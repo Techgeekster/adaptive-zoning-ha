@@ -445,8 +445,13 @@ def deactivate_room_and_reset_to_zone(
     *,
     zone: ThermostatZone | None,
     global_options: GlobalOptions,
+    reset_set_point: bool = True,
 ) -> bool:
-    """Mark room inactive and reset set-point to the zone default."""
+    """Mark room inactive.
+
+    Reset the set-point to the zone default only when no schedule block is
+    current. An inactive block still owns its own set-point.
+    """
     dirty = False
     if room.active or room.active_reason is not None:
         room.active = False
@@ -458,7 +463,7 @@ def deactivate_room_and_reset_to_zone(
     from .eco_mode import sync_persisted_room_runtime
 
     sync_persisted_room_runtime(room, runtime)
-    if reset_room_set_point_to_zone(
+    if reset_set_point and reset_room_set_point_to_zone(
         room, zone=zone, global_options=global_options
     ):
         dirty = True
