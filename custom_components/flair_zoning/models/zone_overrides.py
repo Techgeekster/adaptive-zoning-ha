@@ -86,9 +86,7 @@ class ZoneInheritableOverrides:
             "open_window_door_response": _ser(self.open_window_door_response),
             "max_restriction_ratio": _ser(self.max_restriction_ratio),
             "max_restriction_ratio_risk_acked": self.max_restriction_ratio_risk_acked,
-            "connection_alert_grace_minutes": _ser(
-                self.connection_alert_grace_minutes
-            ),
+            "connection_alert_grace_minutes": _ser(self.connection_alert_grace_minutes),
             "hvac_clash_debounce_minutes": _ser(self.hvac_clash_debounce_minutes),
             "duct_pressure_threshold_kpa": _ser(self.duct_pressure_threshold_kpa),
             "obstructed_back_pressure_weight": _ser(
@@ -169,13 +167,9 @@ class ZoneInheritableOverrides:
             eco_cooling_delta=_inherit_or_float(data.get("eco_cooling_delta")),
             sensor_fallback=_tri(data.get("sensor_fallback")),
             vent_fallback=_tri(data.get("vent_fallback")),
-            motion_timeout_minutes=_inherit_or_int(
-                data.get("motion_timeout_minutes")
-            ),
+            motion_timeout_minutes=_inherit_or_int(data.get("motion_timeout_minutes")),
             open_window_door_response=open_val,
-            max_restriction_ratio=_inherit_or_float(
-                data.get("max_restriction_ratio")
-            ),
+            max_restriction_ratio=_inherit_or_float(data.get("max_restriction_ratio")),
             max_restriction_ratio_risk_acked=bool(
                 data.get("max_restriction_ratio_risk_acked", False)
             ),
@@ -213,7 +207,5 @@ class ZoneInheritableOverrides:
             motion_entity_ids_source=_sensor_source(
                 data.get("motion_entity_ids_source")
             ),
-            entry_entity_ids_source=_sensor_source(
-                data.get("entry_entity_ids_source")
-            ),
+            entry_entity_ids_source=_sensor_source(data.get("entry_entity_ids_source")),
         )

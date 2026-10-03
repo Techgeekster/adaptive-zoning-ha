@@ -95,7 +95,9 @@ async def handle_list_schedules(
         "presets": presets,
         "zones": zones,
         "schedule_default_inactive": bool(
-            getattr(coordinator.config.global_options, "schedule_default_inactive", True)
+            getattr(
+                coordinator.config.global_options, "schedule_default_inactive", True
+            )
         ),
         "schedule_active_preset_id": getattr(
             coordinator.config.global_options, "schedule_active_preset_id", None
@@ -631,9 +633,7 @@ async def ws_lovelace_config(
     """Return zone/room metadata for the Lovelace strategy module."""
     try:
         coordinator = _coordinator(hass, msg.get("entry_id"))
-        connection.send_result(
-            msg["id"], await handle_lovelace_config(coordinator)
-        )
+        connection.send_result(msg["id"], await handle_lovelace_config(coordinator))
     except Exception as err:  # noqa: BLE001
         _LOGGER.exception("Flair Zoning lovelace/config failed")
         connection.send_error(msg["id"], "failed", str(err))
@@ -823,9 +823,7 @@ async def handle_zone_save_sensors(
     if not isinstance(zone_id, str) or zone_id not in coordinator.config.zones:
         raise ValueError("Unknown zone_id")
     zone = coordinator.config.zones[zone_id]
-    repair_sensor_model_fields(
-        {zone_id: zone}, coordinator.config.rooms
-    )
+    repair_sensor_model_fields({zone_id: zone}, coordinator.config.rooms)
     reload_entities = False
 
     if "motion_entity_ids" in msg:

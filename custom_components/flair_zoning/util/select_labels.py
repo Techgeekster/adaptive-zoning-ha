@@ -135,9 +135,7 @@ def room_inherit_select_labels(
             count = len(_zone_motion_entity_ids(zone))
         else:
             count = len(_zone_window_door_sensors(zone))
-        parent = (
-            f"{count} sensor{'s' if count != 1 else ''}" if count else "none"
-        )
+        parent = f"{count} sensor{'s' if count != 1 else ''}" if count else "none"
         return {
             "inherit": f"Inherit from zone ({parent})",
             "custom": "Override",

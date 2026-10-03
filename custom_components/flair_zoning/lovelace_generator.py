@@ -110,14 +110,20 @@ def app_view_config(config: FlairZoningConfig) -> dict[str, Any]:
 
 def overview_view_config(config: FlairZoningConfig) -> dict[str, Any]:
     """Build Overview view."""
-    zone_lines = "\n".join(
-        f"- **{_yaml_escape(z.name)}**"
-        for z in sorted(config.zones.values(), key=lambda z: z.name.lower())
-    ) or "_No zones yet_"
-    room_lines = "\n".join(
-        f"- **{_yaml_escape(r.name)}**"
-        for r in sorted(config.rooms.values(), key=lambda r: r.name.lower())
-    ) or "_No rooms yet_"
+    zone_lines = (
+        "\n".join(
+            f"- **{_yaml_escape(z.name)}**"
+            for z in sorted(config.zones.values(), key=lambda z: z.name.lower())
+        )
+        or "_No zones yet_"
+    )
+    room_lines = (
+        "\n".join(
+            f"- **{_yaml_escape(r.name)}**"
+            for r in sorted(config.rooms.values(), key=lambda r: r.name.lower())
+        )
+        or "_No rooms yet_"
+    )
     return {
         "title": "Overview",
         "path": "overview",
@@ -198,10 +204,7 @@ def charting_view_config(config: FlairZoningConfig) -> dict[str, Any]:
     cards: list[dict[str, Any]] = [
         {
             "type": "markdown",
-            "content": (
-                "## HVAC runtime\n\n"
-                "Cumulative runtime hours per zone."
-            ),
+            "content": ("## HVAC runtime\n\nCumulative runtime hours per zone."),
         }
     ]
     if runtime_entities:
@@ -296,9 +299,7 @@ def zone_view_config(
             return {
                 "title": "Zone",
                 "path": "zone",
-                "cards": [
-                    {"type": "markdown", "content": f"Unknown zone `{zone_id}`"}
-                ],
+                "cards": [{"type": "markdown", "content": f"Unknown zone `{zone_id}`"}],
             }
     else:
         return {
@@ -362,9 +363,7 @@ def room_view_config(
             return {
                 "title": "Room",
                 "path": "room",
-                "cards": [
-                    {"type": "markdown", "content": f"Unknown room `{room_id}`"}
-                ],
+                "cards": [{"type": "markdown", "content": f"Unknown room `{room_id}`"}],
             }
     else:
         return {
@@ -465,15 +464,25 @@ def _dump_entities_card(card: dict[str, Any], indent: int) -> list[str]:
                 continue
             for item in items:
                 if list_key == "rooms":
-                    lines.append(f'{pad}    - room_id: "{_yaml_escape(item["room_id"])}"')
+                    lines.append(
+                        f'{pad}    - room_id: "{_yaml_escape(item["room_id"])}"'
+                    )
                     lines.append(f'{pad}      name: "{_yaml_escape(item["name"])}"')
-                    lines.append(f'{pad}      zone_id: "{_yaml_escape(item["zone_id"])}"')
+                    lines.append(
+                        f'{pad}      zone_id: "{_yaml_escape(item["zone_id"])}"'
+                    )
                     if "sort_index" in item:
-                        lines.append(f"{pad}      sort_index: {int(item['sort_index'])}")
+                        lines.append(
+                            f"{pad}      sort_index: {int(item['sort_index'])}"
+                        )
                 else:
-                    lines.append(f'{pad}    - zone_id: "{_yaml_escape(item["zone_id"])}"')
+                    lines.append(
+                        f'{pad}    - zone_id: "{_yaml_escape(item["zone_id"])}"'
+                    )
                     lines.append(f'{pad}      name: "{_yaml_escape(item["name"])}"')
-        if card["type"] == "custom:flair-zoning-home-card" and card.get("navigation_mode"):
+        if card["type"] == "custom:flair-zoning-home-card" and card.get(
+            "navigation_mode"
+        ):
             lines.append(
                 f'{pad}  navigation_mode: "{_yaml_escape(str(card["navigation_mode"]))}"'
             )
@@ -572,9 +581,7 @@ def write_scheduling_yaml(
     """Write ``lovelace/scheduling.yaml`` from Store configuration."""
     LOVELACE_DIR.mkdir(parents=True, exist_ok=True)
     path = target or (LOVELACE_DIR / "scheduling.yaml")
-    path.write_text(
-        _dump_view_yaml(scheduling_view_config(config)), encoding="utf-8"
-    )
+    path.write_text(_dump_view_yaml(scheduling_view_config(config)), encoding="utf-8")
     return path
 
 

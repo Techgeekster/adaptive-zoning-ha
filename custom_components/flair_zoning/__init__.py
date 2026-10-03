@@ -11,7 +11,13 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
-from .const import DOMAIN, FILES_URL_BASE, INTEGRATION_NAME, INTEGRATION_VERSION, STRATEGY_PATH
+from .const import (
+    DOMAIN,
+    FILES_URL_BASE,
+    INTEGRATION_NAME,
+    INTEGRATION_VERSION,
+    STRATEGY_PATH,
+)
 from .coordinator import FlairZoningCoordinator
 from .lovelace_generator import async_regenerate_lovelace
 from .resources import (
@@ -222,7 +228,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if e.entry_id != entry.entry_id
         ]
         if not remaining:
-            await async_cleanup_strategy_resource(
-                hass, hass.data.get(DOMAIN, {})
-            )
+            await async_cleanup_strategy_resource(hass, hass.data.get(DOMAIN, {}))
     return unload_ok

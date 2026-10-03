@@ -87,7 +87,9 @@ async def _async_invoke_connection_lost_script(
             object_id,
             {
                 "room_id": room.room_id,
+                "room_name": room.name,
                 "zone_id": room.zone_id,
+                "area_id": room.area_id,
                 "entity_id": entity_id,
                 "device_type": device_type,
                 "duration_minutes": duration_minutes,
@@ -138,7 +140,11 @@ async def async_evaluate_room_fallback(
                 "sensor_fallback_changed",
                 ("sensor_fallback", room.room_id),
                 False,
-                {"room_id": room.room_id, "active": False, "sensor_entity_id": sensor_id},
+                {
+                    "room_id": room.room_id,
+                    "active": False,
+                    "sensor_entity_id": sensor_id,
+                },
             )
         runtime.sensor_unavailable_since = None
         if sensor_id:
@@ -174,9 +180,7 @@ async def async_evaluate_room_fallback(
         and runtime.sensor_unavailable_since is not None
         and now - runtime.sensor_unavailable_since >= grace
     ):
-        enabled = effective_sensor_fallback_enabled(
-            room, global_options, zone=zone
-        )
+        enabled = effective_sensor_fallback_enabled(room, global_options, zone=zone)
         position = VentPosition.OPEN if enabled else VentPosition.HALF
         if not runtime.sensor_fallback_active:
             await _async_command_online_smart_vents(coordinator, room, position)
@@ -200,9 +204,7 @@ async def async_evaluate_room_fallback(
         and runtime.vent_unavailable_since is not None
         and now - runtime.vent_unavailable_since >= grace
     ):
-        enabled = effective_vent_fallback_enabled(
-            room, global_options, zone=zone
-        )
+        enabled = effective_vent_fallback_enabled(room, global_options, zone=zone)
         position = VentPosition.OPEN if enabled else VentPosition.HALF
         if not runtime.vent_fallback_active:
             await _async_command_online_smart_vents(coordinator, room, position)
@@ -228,11 +230,7 @@ async def async_evaluate_room_fallback(
         and runtime.active_outage_entity_ids
     ):
         entity_id = next(iter(runtime.active_outage_entity_ids))
-        device_type = (
-            "temperature_sensor"
-            if entity_id == sensor_id
-            else "smart_vent"
-        )
+        device_type = "temperature_sensor" if entity_id == sensor_id else "smart_vent"
         duration = int((now - outage_since).total_seconds() // 60)
         await _async_invoke_connection_lost_script(
             coordinator,
@@ -247,6 +245,9 @@ async def async_evaluate_room_fallback(
             True,
             {
                 "room_id": room.room_id,
+                "room_name": room.name,
+                "zone_id": room.zone_id,
+                "area_id": room.area_id,
                 "entity_id": entity_id,
                 "device_type": device_type,
                 "duration_minutes": duration,

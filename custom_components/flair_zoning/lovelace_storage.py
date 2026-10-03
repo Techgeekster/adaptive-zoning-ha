@@ -289,7 +289,9 @@ async def async_ensure_flair_lovelace_storage(hass: HomeAssistant) -> bool:
         fixed, changed = repair_dashboard_index_payload(index_raw)
         if changed:
             _atomic_write_json(index_path, fixed)
-            _LOGGER.warning("Ensured Flair Zoning dashboard index entry in %s", index_path.name)
+            _LOGGER.warning(
+                "Ensured Flair Zoning dashboard index entry in %s", index_path.name
+            )
             repaired = True
 
     resource_path = _storage_path(hass, FLAIR_RESOURCE_STORAGE)

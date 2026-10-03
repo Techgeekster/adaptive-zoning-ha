@@ -28,9 +28,7 @@ async def async_setup_entry(
         if zone is None:
             continue
         entities.append(
-            RoomReturnToAutoButton(
-                coordinator, entry.entry_id, room_id, room, zone
-            )
+            RoomReturnToAutoButton(coordinator, entry.entry_id, room_id, room, zone)
         )
     async_add_entities(entities)
 

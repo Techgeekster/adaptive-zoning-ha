@@ -111,9 +111,7 @@ class GlobalOptions:
         """Deserialize from Store dict."""
         return cls(
             temperature_unit=data.get("temperature_unit", DEFAULT_TEMPERATURE_UNIT),
-            default_set_point=float(
-                data.get("default_set_point", DEFAULT_SET_POINT)
-            ),
+            default_set_point=float(data.get("default_set_point", DEFAULT_SET_POINT)),
             default_min=float(data.get("default_min", DEFAULT_MIN)),
             default_max=float(data.get("default_max", DEFAULT_MAX)),
             set_point_threshold=float(
@@ -190,9 +188,7 @@ class GlobalOptions:
             max_restriction_ratio_risk_acked=bool(
                 data.get("max_restriction_ratio_risk_acked", False)
             ),
-            schedule_default_inactive=bool(
-                data.get("schedule_default_inactive", True)
-            ),
+            schedule_default_inactive=bool(data.get("schedule_default_inactive", True)),
             schedule_active_preset_id=data.get("schedule_active_preset_id") or None,
             manual_override_timeout_hours=int(
                 data.get(
@@ -206,12 +202,14 @@ class GlobalOptions:
 
 def _migrate_eco_adjustment_minutes(data: dict[str, Any]) -> float:
     """Prefer minutes; convert legacy hours when present."""
-    if "eco_adjustment_period_minutes" in data and data.get(
-        "eco_adjustment_period_minutes"
-    ) is not None:
+    if (
+        "eco_adjustment_period_minutes" in data
+        and data.get("eco_adjustment_period_minutes") is not None
+    ):
         return float(data["eco_adjustment_period_minutes"])
-    if "eco_adjustment_period_hours" in data and data.get(
-        "eco_adjustment_period_hours"
-    ) is not None:
+    if (
+        "eco_adjustment_period_hours" in data
+        and data.get("eco_adjustment_period_hours") is not None
+    ):
         return float(data["eco_adjustment_period_hours"]) * 60.0
     return float(DEFAULT_ECO_ADJUSTMENT_PERIOD_MINUTES)

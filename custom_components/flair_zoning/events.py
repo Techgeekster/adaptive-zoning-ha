@@ -43,7 +43,9 @@ def active_on_off(value: bool | str | None) -> str:
     return "on" if value else "off"
 
 
-def room_context(room: ZoningRoom, zone: ThermostatZone | None = None) -> dict[str, Any]:
+def room_context(
+    room: ZoningRoom, zone: ThermostatZone | None = None
+) -> dict[str, Any]:
     """Stable room-scoped fields for bus payloads."""
     ctx: dict[str, Any] = {
         "room_id": room.room_id,

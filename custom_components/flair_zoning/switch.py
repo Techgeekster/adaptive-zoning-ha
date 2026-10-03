@@ -30,9 +30,7 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = []
     for zone_id, zone in coordinator.config.zones.items():
         entities.append(
-            ZoneRestrictionRiskAckSwitch(
-                coordinator, entry.entry_id, zone_id, zone
-            )
+            ZoneRestrictionRiskAckSwitch(coordinator, entry.entry_id, zone_id, zone)
         )
     for room_id, room in coordinator.config.rooms.items():
         zone = coordinator.config.zones.get(room.zone_id)

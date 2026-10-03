@@ -21,7 +21,11 @@ from .const import DOMAIN, INTEGRATION_VERSION, SIGNAL_ZONE_HVAC_MODE_CHANGED
 from .control.comfort import _read_temperature, apply_user_set_point_change
 from .coordinator import FlairZoningCoordinator
 from .device_registry import room_climate_unique_id, room_device_info
-from .entity import FlairRoomComfortRefreshMixin, FlairZoningCoordinatorEntity, FlairZoningEntityMixin
+from .entity import (
+    FlairRoomComfortRefreshMixin,
+    FlairZoningCoordinatorEntity,
+    FlairZoningEntityMixin,
+)
 from .events import FlairZoningEventDispatcher
 from .models import HvacMode, ZoningRoom
 from .models.room_runtime import RoomRuntimeState
@@ -187,9 +191,7 @@ class RoomClimateEntity(
                 zone=zone,
             )
         except Exception:  # noqa: BLE001 — never fail entity add/write
-            _LOGGER.exception(
-                "Room climate sync failed for %s", self._room_id
-            )
+            _LOGGER.exception("Room climate sync failed for %s", self._room_id)
             if getattr(self, "_attr_hvac_mode", None) is None:
                 self._attr_hvac_mode = HVACMode.HEAT_COOL
                 self._attr_hvac_modes = [HVACMode.HEAT_COOL]
@@ -249,15 +251,11 @@ class RoomClimateEntity(
         )
         if comfort_errors:
             raise HomeAssistantError("Set-point must be between min and max.")
-        previous = effective_comfort_value(
-            room, global_options, "set_point", zone=zone
-        )
+        previous = effective_comfort_value(room, global_options, "set_point", zone=zone)
         runtime = self.coordinator.room_runtime.setdefault(
             self._room_id, RoomRuntimeState()
         )
-        apply_user_set_point_change(
-            room, runtime, value, coordinator=self.coordinator
-        )
+        apply_user_set_point_change(room, runtime, value, coordinator=self.coordinator)
         events: FlairZoningEventDispatcher = self.coordinator.events
         events.fire_if_changed(
             "room_set_point_changed",

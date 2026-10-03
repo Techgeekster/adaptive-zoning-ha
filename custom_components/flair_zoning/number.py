@@ -17,7 +17,11 @@ from .device_registry import (
     zone_device_info,
     zone_number_unique_id,
 )
-from .entity import FlairRoomComfortRefreshMixin, FlairZoningCoordinatorEntity, FlairZoningEntityMixin
+from .entity import (
+    FlairRoomComfortRefreshMixin,
+    FlairZoningCoordinatorEntity,
+    FlairZoningEntityMixin,
+)
 from .entity_names import room_number_display_name, zone_number_display_name
 from .events import FlairZoningEventDispatcher
 from .models import InheritTriState
@@ -49,9 +53,7 @@ async def async_setup_entry(
         entities.append(
             ZoneRestrictionRatioNumber(coordinator, entry.entry_id, zone_id, zone)
         )
-        entities.append(
-            ZoneThresholdNumber(coordinator, entry.entry_id, zone_id, zone)
-        )
+        entities.append(ZoneThresholdNumber(coordinator, entry.entry_id, zone_id, zone))
         entities.append(
             ZoneThresholdNumber(
                 coordinator, entry.entry_id, zone_id, zone, inactive=True
@@ -75,9 +77,7 @@ async def async_setup_entry(
                 RoomTargetNumber(
                     coordinator, entry.entry_id, room_id, room, zone, "max"
                 ),
-                RoomThresholdNumber(
-                    coordinator, entry.entry_id, room_id, room, zone
-                ),
+                RoomThresholdNumber(coordinator, entry.entry_id, room_id, room, zone),
                 RoomThresholdNumber(
                     coordinator, entry.entry_id, room_id, room, zone, inactive=True
                 ),
@@ -138,7 +138,9 @@ class ZoneRestrictionRatioNumber(
         await self.coordinator.async_save_config()
 
 
-class ZoneThresholdNumber(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, NumberEntity):
+class ZoneThresholdNumber(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, NumberEntity
+):
     """Zone set-point threshold. Always editable; inherit until the value changes."""
 
     _attr_mode = NumberMode.BOX
@@ -147,7 +149,9 @@ class ZoneThresholdNumber(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, 
     _attr_native_step = 0.1
     _attr_available = True
 
-    def __init__(self, coordinator, entry_id, zone_id, zone, *, inactive: bool = False) -> None:
+    def __init__(
+        self, coordinator, entry_id, zone_id, zone, *, inactive: bool = False
+    ) -> None:
         super().__init__(coordinator)
         self._zone_id = zone_id
         self._inactive = inactive
@@ -183,9 +187,7 @@ class ZoneThresholdNumber(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, 
 
     async def async_set_native_value(self, value: float) -> None:
         zone = self.coordinator.config.zones[self._zone_id]
-        parent = float(
-            getattr(self.coordinator.config.global_options, self._field)
-        )
+        parent = float(getattr(self.coordinator.config.global_options, self._field))
         if abs(float(value) - parent) < 1e-9:
             setattr(
                 zone.inheritable_overrides,
@@ -310,9 +312,7 @@ class RoomTargetNumber(
         )
         if comfort_errors:
             raise HomeAssistantError("Set-point must be between min and max.")
-        previous = effective_comfort_value(
-            room, global_options, self._field, zone=zone
-        )
+        previous = effective_comfort_value(room, global_options, self._field, zone=zone)
         if self._field == "set_point":
             runtime = self.coordinator.room_runtime.setdefault(
                 self._room_id, RoomRuntimeState()

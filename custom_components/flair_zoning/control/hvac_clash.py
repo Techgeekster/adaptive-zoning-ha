@@ -67,9 +67,7 @@ async def _async_invoke_hvac_clash_script(
     except Exception:  # noqa: BLE001 — script failures must not break control
         import logging
 
-        logging.getLogger(__name__).exception(
-            "HVAC clash script %s failed", script_id
-        )
+        logging.getLogger(__name__).exception("HVAC clash script %s failed", script_id)
 
 
 async def async_run_hvac_clash_stage(

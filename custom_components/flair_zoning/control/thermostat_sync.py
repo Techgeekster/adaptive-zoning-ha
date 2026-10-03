@@ -58,15 +58,13 @@ def mark_pending_write(
         entity_id=entity_id,
         attr=attr,
         value=value,
-        expires_at=stamped
-        + timedelta(seconds=PENDING_THERMOSTAT_WRITE_TTL_SECONDS),
+        expires_at=stamped + timedelta(seconds=PENDING_THERMOSTAT_WRITE_TTL_SECONDS),
     )
     coordinator.climate_last_extension_writes[entity_id] = PendingWrite(
         entity_id=entity_id,
         attr=attr,
         value=value,
-        expires_at=stamped
-        + timedelta(seconds=EXTENSION_CLIMATE_ECHO_SUPPRESS_SECONDS),
+        expires_at=stamped + timedelta(seconds=EXTENSION_CLIMATE_ECHO_SUPPRESS_SECONDS),
     )
 
 
@@ -123,16 +121,12 @@ def climate_temperature_changed(
     )
 
 
-def climate_mode_changed(
-    old_state: State | None, new_state: State | None
-) -> bool:
+def climate_mode_changed(old_state: State | None, new_state: State | None) -> bool:
     """True when mapped HVAC mode differs between states."""
     return _climate_mode(old_state) != _climate_mode(new_state)
 
 
-def climate_fan_mode_changed(
-    old_state: State | None, new_state: State | None
-) -> bool:
+def climate_fan_mode_changed(old_state: State | None, new_state: State | None) -> bool:
     """True when climate fan_mode differs between states."""
     old_fan = None if old_state is None else old_state.attributes.get("fan_mode")
     new_fan = None if new_state is None else new_state.attributes.get("fan_mode")
@@ -431,9 +425,7 @@ def sync_rooms_from_set_point_climate(
         if not room_uses_set_point_climate(room, climate_id):
             continue
         zone = coordinator.config.zones.get(room.zone_id)
-        runtime = coordinator.room_runtime.setdefault(
-            room.room_id, RoomRuntimeState()
-        )
+        runtime = coordinator.room_runtime.setdefault(room.room_id, RoomRuntimeState())
         targets = effective_comfort_targets(
             room, coordinator.config.global_options, zone=zone
         )
@@ -659,9 +651,7 @@ def _fan_hold_is_active(runtime: Any, *, now: datetime | None = None) -> bool:
     return stamped < until
 
 
-def _schedule_fan_blocked_by_user(
-    runtime: Any, *, now: datetime | None = None
-) -> bool:
+def _schedule_fan_blocked_by_user(runtime: Any, *, now: datetime | None = None) -> bool:
     """True when timed fan hold or user fan override should win over schedule."""
     if _fan_hold_is_active(runtime, now=now):
         return True
@@ -812,9 +802,7 @@ async def async_set_zone_fan_hold(
         if mode not in ordered_candidates:
             ordered_candidates.append(mode)
     if not ordered_candidates:
-        raise ValueError(
-            "Thermostat fan modes do not include an on/circulate option"
-        )
+        raise ValueError("Thermostat fan modes do not include an on/circulate option")
     current = state.attributes.get("fan_mode")
     runtime = zone.runtime_state
     runtime.fan_hold_previous_mode = str(current) if current is not None else None
@@ -824,7 +812,11 @@ async def async_set_zone_fan_hold(
     fan_select_entity_id = f"select.{zone_select_unique_id(zone, 'fan_mode')}"
     fan_select_state = coordinator.hass.states.get(fan_select_entity_id)
     select_options = [
-        str(v) for v in ((fan_select_state.attributes.get("options") if fan_select_state else []) or [])
+        str(v)
+        for v in (
+            (fan_select_state.attributes.get("options") if fan_select_state else [])
+            or []
+        )
     ]
 
     applied_mode: str | None = None
@@ -981,12 +973,16 @@ def handle_climate_state_change(
         trigger,
     )
     if zone is not None:
-        return apply_user_climate_change(coordinator, zone, trigger, new_state) or fan_dirty
+        return (
+            apply_user_climate_change(coordinator, zone, trigger, new_state)
+            or fan_dirty
+        )
     if trigger == UserThermostatOverrideTrigger.MODE:
         return fan_dirty
-    return bool(
-        sync_rooms_from_set_point_climate(coordinator, entity_id, new_state)
-    ) or fan_dirty
+    return (
+        bool(sync_rooms_from_set_point_climate(coordinator, entity_id, new_state))
+        or fan_dirty
+    )
 
 
 def clear_zone_on_schedule_block_changed(
@@ -1010,9 +1006,7 @@ def clear_zone_on_schedule_block_changed(
     for room in coordinator.config.rooms.values():
         if room.zone_id != zone_id:
             continue
-        runtime = coordinator.room_runtime.setdefault(
-            room.room_id, RoomRuntimeState()
-        )
+        runtime = coordinator.room_runtime.setdefault(room.room_id, RoomRuntimeState())
         if clear_schedule_set_point_override(runtime, room=room):
             dirty = True
     if clear_zone_vent_position_overrides(coordinator, zone_id):
@@ -1311,9 +1305,7 @@ async def async_run_demand_call_stage(
                 runtime.saved_target_temp_high = (
                     float(high) if high is not None else None
                 )
-                runtime.saved_target_temp_low = (
-                    float(low) if low is not None else None
-                )
+                runtime.saved_target_temp_low = float(low) if low is not None else None
                 runtime.saved_target_temperature = climate.get("temperature")
             ok = await coordinator.bridge.async_set_climate_temperature(
                 zone.climate_entity_id,
@@ -1357,9 +1349,7 @@ async def async_run_demand_call_stage(
                 runtime.saved_target_temp_high = (
                     float(high) if high is not None else None
                 )
-                runtime.saved_target_temp_low = (
-                    float(low) if low is not None else None
-                )
+                runtime.saved_target_temp_low = float(low) if low is not None else None
             ok = await coordinator.bridge.async_set_climate_temperature(
                 zone.climate_entity_id,
                 temperature=nudge,
@@ -1404,9 +1394,7 @@ async def _async_ensure_climate_mode(
     if climate is None:
         return False
     current = map_climate_hvac_mode(str(climate.get("state") or ""))
-    if current == mode or (
-        mode == HvacMode.FAN and current == HvacMode.FAN
-    ):
+    if current == mode or (mode == HvacMode.FAN and current == HvacMode.FAN):
         return False
     ok = await coordinator.bridge.async_set_climate_hvac_mode(
         zone.climate_entity_id, mode
@@ -1420,9 +1408,7 @@ async def _async_ensure_climate_mode(
         HvacMode.FAN: "fan_only",
         HvacMode.OFF: "off",
     }.get(mode, str(mode))
-    mark_pending_write(
-        coordinator, zone.climate_entity_id, "hvac_mode", climate_mode
-    )
+    mark_pending_write(coordinator, zone.climate_entity_id, "hvac_mode", climate_mode)
     return True
 
 
@@ -1478,9 +1464,7 @@ async def _async_run_eco_demand_call(
                 runtime.saved_target_temp_high = (
                     float(high) if high is not None else None
                 )
-                runtime.saved_target_temp_low = (
-                    float(low) if low is not None else None
-                )
+                runtime.saved_target_temp_low = float(low) if low is not None else None
                 runtime.saved_target_temperature = climate.get("temperature")
             ok = await coordinator.bridge.async_set_climate_temperature(
                 zone.climate_entity_id,
@@ -1532,9 +1516,7 @@ async def _async_run_eco_demand_call(
                 runtime.saved_target_temp_high = (
                     float(high) if high is not None else None
                 )
-                runtime.saved_target_temp_low = (
-                    float(low) if low is not None else None
-                )
+                runtime.saved_target_temp_low = float(low) if low is not None else None
                 runtime.saved_target_temperature = climate.get("temperature")
             ok = await coordinator.bridge.async_set_climate_temperature(
                 zone.climate_entity_id,
@@ -1626,11 +1608,7 @@ async def _async_satisfy_climate_no_demand(
             desired_low = current_f - slack
             if new_low is None or new_low > desired_low + 0.05:
                 new_low = desired_low
-        if (
-            new_high is not None
-            and new_low is not None
-            and new_low >= new_high
-        ):
+        if new_high is not None and new_low is not None and new_low >= new_high:
             mid = current_f
             new_low = mid - slack
             new_high = mid + slack
@@ -1746,9 +1724,7 @@ async def _async_restore_targets(
             )
 
     if not ok:
-        _LOGGER.warning(
-            "Zone %s demand-call restore failed; will retry", zone.zone_id
-        )
+        _LOGGER.warning("Zone %s demand-call restore failed; will retry", zone.zone_id)
         return False
     runtime.demand_call_active = False
     runtime.saved_target_temperature = None

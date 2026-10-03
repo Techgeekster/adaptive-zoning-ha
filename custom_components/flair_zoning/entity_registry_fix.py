@@ -132,7 +132,13 @@ def iter_expected_contract_entities(
         yield ("binary_sensor", override_uid, f"binary_sensor.{override_uid}")
         auto_uid = room_entity_object_id(room, "return_to_auto")
         yield ("button", auto_uid, f"button.{auto_uid}")
-        for sensor_field in ("active_reason", "comfort_state", "temperature", "status", "holding_until"):
+        for sensor_field in (
+            "active_reason",
+            "comfort_state",
+            "temperature",
+            "status",
+            "holding_until",
+        ):
             uid = room_entity_object_id(room, sensor_field)
             yield ("sensor", uid, f"sensor.{uid}")
         climate_uid = room_climate_unique_id(room)
@@ -277,10 +283,10 @@ async def async_normalize_entity_ids(
 ) -> None:
     """Force registry entity_ids to match unique_id slugs before platform setup.
 
-  Home Assistant reuses an existing registry ``entity_id`` whenever
-  ``unique_id`` matches, even if integration code sets ``entity_id`` in Python.
-  Rows created while ``has_entity_name`` was true keep ids like
-  ``master_bedroom_flair_zoning_room_*`` until renamed here.
+    Home Assistant reuses an existing registry ``entity_id`` whenever
+    ``unique_id`` matches, even if integration code sets ``entity_id`` in Python.
+    Rows created while ``has_entity_name`` was true keep ids like
+    ``master_bedroom_flair_zoning_room_*`` until renamed here.
     """
     from .sensor import clear_zone_status_registration_blockers
 

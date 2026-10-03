@@ -93,13 +93,9 @@ def room_entity_groups(room: ZoningRoom) -> dict[str, list[str]]:
             vents.append(_eid("select", manual_vent_position_unique_id(vent)))
         elif vent.vent_zoning_type == VentZoningType.SMART:
             vents.append(_eid("select", smart_vent_obstructed_unique_id(vent)))
-            vents.append(
-                _eid("select", smart_vent_position_override_unique_id(vent))
-            )
+            vents.append(_eid("select", smart_vent_position_override_unique_id(vent)))
     openings: list[str] = [
-        sensor.entity_id
-        for sensor in room.window_door_sensors
-        if sensor.entity_id
+        sensor.entity_id for sensor in room.window_door_sensors if sensor.entity_id
     ]
     opening_controls: list[str] = [
         _eid("select", window_door_sensor_open_response_unique_id(sensor.entity_id))
@@ -113,11 +109,7 @@ def room_entity_groups(room: ZoningRoom) -> dict[str, list[str]]:
     motion = [
         _eid("switch", room_entity_object_id(room, "motion_enabled")),
         _eid("select", room_entity_object_id(room, "motion_timeout")),
-        *[
-            entity_id
-            for entity_id in room.motion_entity_ids
-            if entity_id
-        ],
+        *[entity_id for entity_id in room.motion_entity_ids if entity_id],
     ]
     return {
         "climate": climate,
@@ -134,7 +126,12 @@ def room_entity_groups(room: ZoningRoom) -> dict[str, list[str]]:
             for vent in room.vents
             if vent.entity_id and str(vent.entity_id).startswith("cover.")
         ],
-        "all": [climate] + status + comfort + controls + vents + openings
+        "all": [climate]
+        + status
+        + comfort
+        + controls
+        + vents
+        + openings
         + [
             vent.entity_id
             for vent in room.vents

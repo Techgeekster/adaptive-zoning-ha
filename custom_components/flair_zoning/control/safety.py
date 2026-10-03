@@ -93,10 +93,7 @@ def zone_restriction_summary(
 ) -> ZoneRestrictionSummary:
     """Sum restriction weights for all smart + manual vents in a zone (T039)."""
     vents = [
-        vent
-        for room in rooms
-        if room.zone_id == zone.zone_id
-        for vent in room.vents
+        vent for room in rooms if room.zone_id == zone.zone_id for vent in room.vents
     ]
     weight_sum = sum(
         vent_restriction_weight(vent, obstructed_weight=obstructed_weight)
@@ -105,9 +102,7 @@ def zone_restriction_summary(
     vent_count = len(vents)
     if zone.total_vent_count > 0:
         vent_count = zone.total_vent_count
-    limit = max_allowed_restriction_weight(
-        vent_count, ratio=max_restriction_ratio
-    )
+    limit = max_allowed_restriction_weight(vent_count, ratio=max_restriction_ratio)
     return ZoneRestrictionSummary(
         zone_id=zone.zone_id,
         vent_count=vent_count,
@@ -132,9 +127,7 @@ def zone_restriction_summaries(
         zone_id: zone_restriction_summary(
             zone,
             rooms,
-            obstructed_weight=effective_zone_obstructed_weight(
-                zone, global_options
-            ),
+            obstructed_weight=effective_zone_obstructed_weight(zone, global_options),
             max_restriction_ratio=effective_zone_max_restriction_ratio(
                 zone, global_options
             ),

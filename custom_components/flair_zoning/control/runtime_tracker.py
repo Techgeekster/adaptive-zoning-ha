@@ -65,9 +65,7 @@ def runtime_hours_field_for_action(action: HvacAction) -> str:
 
 def runtime_hours_field_for_chart_mode(mode: str) -> str:
     """Return the Store-backed hours field for a chart runtime mode."""
-    return _RUNTIME_FIELD_BY_CHART_MODE.get(
-        str(mode).lower(), "runtime_idle_hours"
-    )
+    return _RUNTIME_FIELD_BY_CHART_MODE.get(str(mode).lower(), "runtime_idle_hours")
 
 
 def _climate_state_is_fan(raw: str | None) -> bool:

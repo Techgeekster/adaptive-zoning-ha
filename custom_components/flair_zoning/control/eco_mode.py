@@ -42,12 +42,8 @@ def sync_persisted_room_runtime(
     """Mirror schedule override + Bypass eco + active hold + vent locks onto Store."""
     from ..models.enums import ActiveReason
 
-    room.runtime_state.schedule_override_active = bool(
-        runtime.schedule_override_active
-    )
-    room.runtime_state.override_eco_mode_active = bool(
-        runtime.override_eco_mode_active
-    )
+    room.runtime_state.schedule_override_active = bool(runtime.schedule_override_active)
+    room.runtime_state.override_eco_mode_active = bool(runtime.override_eco_mode_active)
     room.runtime_state.active = bool(room.active)
     room.runtime_state.active_reason = (
         str(room.active_reason) if room.active_reason is not None else None
@@ -90,12 +86,8 @@ def hydrate_room_runtime_from_store(
     from ..models import VentPosition
     from ..models.enums import ActiveReason
 
-    runtime.schedule_override_active = bool(
-        room.runtime_state.schedule_override_active
-    )
-    runtime.override_eco_mode_active = bool(
-        room.runtime_state.override_eco_mode_active
-    )
+    runtime.schedule_override_active = bool(room.runtime_state.schedule_override_active)
+    runtime.override_eco_mode_active = bool(room.runtime_state.override_eco_mode_active)
     runtime.current_schedule_block_id = room.runtime_state.current_schedule_block_id
     stamp = room.runtime_state.active_hold_at
     if stamp:
@@ -182,10 +174,11 @@ def clear_zone_override_eco_on_schedule_change(
     for room in coordinator.config.rooms.values():
         if room.zone_id != zone_id:
             continue
-        runtime = coordinator.room_runtime.setdefault(
-            room.room_id, RoomRuntimeState()
-        )
-        if not runtime.override_eco_mode_active and not room.runtime_state.override_eco_mode_active:
+        runtime = coordinator.room_runtime.setdefault(room.room_id, RoomRuntimeState())
+        if (
+            not runtime.override_eco_mode_active
+            and not room.runtime_state.override_eco_mode_active
+        ):
             _clear_eco_watch(runtime)
             continue
         runtime.override_eco_mode_active = False
@@ -304,9 +297,7 @@ def has_cooler_peer(
     if temp is None:
         return False
     spread = _peer_spread_threshold(threshold)
-    return any(
-        other <= temp - spread for rid, other in temps.items() if rid != room_id
-    )
+    return any(other <= temp - spread for rid, other in temps.items() if rid != room_id)
 
 
 def has_warmer_peer(
@@ -320,9 +311,7 @@ def has_warmer_peer(
     if temp is None:
         return False
     spread = _peer_spread_threshold(threshold)
-    return any(
-        other >= temp + spread for rid, other in temps.items() if rid != room_id
-    )
+    return any(other >= temp + spread for rid, other in temps.items() if rid != room_id)
 
 
 def eco_fan_viable_for_side(
@@ -387,13 +376,17 @@ def evaluate_zone_eco_plan(
     want_fan = False
 
     for room in zone_rooms:
-        runtime = coordinator.room_runtime.setdefault(
-            room.room_id, RoomRuntimeState()
-        )
+        runtime = coordinator.room_runtime.setdefault(room.room_id, RoomRuntimeState())
         # Keep Store flag in sync if only one side was set.
-        if room.runtime_state.override_eco_mode_active and not runtime.override_eco_mode_active:
+        if (
+            room.runtime_state.override_eco_mode_active
+            and not runtime.override_eco_mode_active
+        ):
             runtime.override_eco_mode_active = True
-        if runtime.override_eco_mode_active and not room.runtime_state.override_eco_mode_active:
+        if (
+            runtime.override_eco_mode_active
+            and not room.runtime_state.override_eco_mode_active
+        ):
             room.runtime_state.override_eco_mode_active = True
 
         state = room.comfort_state
@@ -437,9 +430,7 @@ def evaluate_zone_eco_plan(
 
         peers = [v for rid, v in temps.items() if rid != room.room_id]
         peer_med = median(peers) if peers else None
-        threshold = effective_set_point_threshold(
-            room, global_options, zone=zone
-        )
+        threshold = effective_set_point_threshold(room, global_options, zone=zone)
         targets = effective_comfort_targets(room, global_options, zone=zone)
         set_point = float(targets["set_point"])
 

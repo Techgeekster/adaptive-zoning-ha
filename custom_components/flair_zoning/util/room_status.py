@@ -72,18 +72,14 @@ def build_room_status(
         "effective_threshold": threshold,
         "effective_active_threshold": active_threshold,
         "effective_inactive_threshold": inactive_threshold,
-        "threshold_custom": (
-            overrides.set_point_threshold != InheritTriState.INHERIT
-        ),
+        "threshold_custom": (overrides.set_point_threshold != InheritTriState.INHERIT),
         "inactive_threshold_custom": (
             overrides.inactive_set_point_threshold != InheritTriState.INHERIT
         ),
         "schedule_override_active": bool(runtime.schedule_override_active),
         "user_override_active": room_user_override_active(room, runtime, zone=zone),
         "user_override_reasons": room_user_override_reasons(room, runtime, zone=zone),
-        "user_thermostat_override": zone_user_thermostat_override_for_room(
-            room, zone
-        ),
+        "user_thermostat_override": zone_user_thermostat_override_for_room(room, zone),
         "override_eco_mode_active": bool(runtime.override_eco_mode_active),
         "eco_mode_effective": (
             zone is not None and str(getattr(zone, "hvac_mode", "")) == "eco"

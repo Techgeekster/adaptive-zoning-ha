@@ -252,7 +252,9 @@ def _build_buckets(
             bucket_start = primary.start + timedelta(hours=hour)
             primary_end = bucket_start + timedelta(hours=1)
             compare_end = (
-                compare.start + timedelta(hours=hour + 1) if compare is not None else None
+                compare.start + timedelta(hours=hour + 1)
+                if compare is not None
+                else None
             )
             buckets.append(
                 ChartBucket(hour, _hour_label(primary_end), primary_end, compare_end)
@@ -280,7 +282,9 @@ def _build_buckets(
             compare_end = None
             if compare is not None:
                 compare_day = day + 1
-                if compare_day <= _days_in_month(compare.start.year, compare.start.month):
+                if compare_day <= _days_in_month(
+                    compare.start.year, compare.start.month
+                ):
                     compare_end = compare.start + timedelta(days=compare_day)
             label = str(day + 1)
             buckets.append(ChartBucket(day, label, primary_end, compare_end))
@@ -292,7 +296,9 @@ def _build_buckets(
             bucket_start = primary.start + timedelta(weeks=week)
             primary_end = bucket_start + timedelta(weeks=1)
             compare_end = (
-                compare.start + timedelta(weeks=week + 1) if compare is not None else None
+                compare.start + timedelta(weeks=week + 1)
+                if compare is not None
+                else None
             )
             label = f"W{week + 1}"
             buckets.append(ChartBucket(week, label, primary_end, compare_end))

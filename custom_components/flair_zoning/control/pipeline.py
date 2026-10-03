@@ -178,9 +178,7 @@ class ControlPipeline:
         """Apply FR-016 comfort vent plans with back-pressure clamping."""
         dirty = False
         global_options = coordinator.config.global_options
-        force_open = set(
-            coordinator.pressure_safety.get("force_open_entity_ids", [])
-        )
+        force_open = set(coordinator.pressure_safety.get("force_open_entity_ids", []))
         pressure_block = bool(
             coordinator.pressure_safety.get("block_further_restriction", False)
         )
@@ -208,17 +206,13 @@ class ControlPipeline:
                 open_response_suspended_rooms={
                     room.room_id
                     for room in rooms
-                    if room_open_response_suspend_blocks_conditioning(
-                        coordinator, room
-                    )
+                    if room_open_response_suspend_blocks_conditioning(coordinator, room)
                 },
             )
             if not plans:
                 continue
             restriction = coordinator.zone_restrictions.get(zone_id, {})
-            vent_count = int(
-                restriction.get("vent_count", zone.total_vent_count or 0)
-            )
+            vent_count = int(restriction.get("vent_count", zone.total_vent_count or 0))
             block = pressure_block or bool(
                 restriction.get("block_further_restriction", False)
             )
@@ -254,9 +248,7 @@ class ControlPipeline:
         verify_after = timedelta(seconds=MISMATCH_VERIFY_SECONDS)
 
         for room_id, room in coordinator.config.rooms.items():
-            runtime = coordinator.room_runtime.setdefault(
-                room_id, RoomRuntimeState()
-            )
+            runtime = coordinator.room_runtime.setdefault(room_id, RoomRuntimeState())
             mismatched: set[str] = set()
             for vent in room.vents:
                 if vent.vent_zoning_type != VentZoningType.SMART or not vent.entity_id:

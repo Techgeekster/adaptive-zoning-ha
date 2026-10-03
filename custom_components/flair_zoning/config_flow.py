@@ -141,9 +141,7 @@ CONF_OUTDOOR_TEMPERATURE_ENTITY = "outdoor_temperature_entity_id"
 CONF_ECO_MODE_DEFAULT = "eco_mode_default"
 CONF_MENU_ACTION = "menu_action"
 CONF_CONFIRM_DELETE = "I confirm this deletion"
-CONF_CONFIRM_DELETE_ZONE = (
-    "I confirm deleting this zone and all of its rooms"
-)
+CONF_CONFIRM_DELETE_ZONE = "I confirm deleting this zone and all of its rooms"
 CONF_ZONE_ID = "zone_id"
 CONF_ROOM_ID = "room_id"
 CONF_VENT_COUNT = "vent_count"
@@ -180,9 +178,7 @@ FORM_FIELD_PLACEHOLDERS: dict[str, str] = {
     CONF_SKIP_ROOM: "Skip room setup for now (optional)",
     CONF_MENU_ACTION: "Action",
     CONF_CONFIRM_DELETE: "I confirm this deletion",
-    CONF_CONFIRM_DELETE_ZONE: (
-        "I confirm deleting this zone and all of its rooms"
-    ),
+    CONF_CONFIRM_DELETE_ZONE: ("I confirm deleting this zone and all of its rooms"),
     CONF_TEMPERATURE_UNIT: "Temperature unit",
     CONF_DEFAULT_SET_POINT: "Default set point",
     CONF_DEFAULT_MIN: "Default minimum",
@@ -540,9 +536,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     pending_room,
                     context="init",
                     basics_step_id="room",
-                    basics_schema=self._init_room_basics_schema(
-                        first_room=first_room
-                    ),
+                    basics_schema=self._init_room_basics_schema(first_room=first_room),
                 )
 
             return self.async_show_form(
@@ -558,9 +552,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             rooms = self._flow_data.get("rooms", [])
             return self.async_show_form(
                 step_id="room",
-                data_schema=self._init_room_basics_schema(
-                    first_room=not rooms
-                ),
+                data_schema=self._init_room_basics_schema(first_room=not rooms),
                 errors={"base": "unknown"},
             )
 
@@ -664,9 +656,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             zone_id=pending.get("zone_id") or self._flow_data.get("zone_id"),
         )
         room_errors = validate_room_config(room, global_options)
-        room_errors.update(
-            self._room_uniqueness_errors(room, context="init")
-        )
+        room_errors.update(self._room_uniqueness_errors(room, context="init"))
         if room_errors:
             vent_count = int(user_input.get(CONF_VENT_COUNT, 1) or 1)
             self._flow_data[CONF_PENDING_ROOM] = self._pending_room_from_basics(
@@ -707,9 +697,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         zone = coordinator.config.zones.get(room.zone_id)
         room_errors = validate_room_config(room, global_options, zone=zone)
-        room_errors.update(
-            self._room_uniqueness_errors(room, context="add")
-        )
+        room_errors.update(self._room_uniqueness_errors(room, context="add"))
         if room_errors:
             self._flow_data[CONF_PENDING_ROOM] = pending
             self._flow_data[CONF_PENDING_ROOM_CONTEXT] = "add"
@@ -729,9 +717,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         coordinator.config.rooms[room.room_id] = room
         await coordinator.async_save_config()
-        async_cleanup_orphan_zone_room_registry(
-            self.hass, entry, coordinator.config
-        )
+        async_cleanup_orphan_zone_room_registry(self.hass, entry, coordinator.config)
         await coordinator.async_reload_entities()
         return self.async_abort(reason="reconfigure_successful")
 
@@ -784,9 +770,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         coordinator.config.rooms[updated.room_id] = updated
         await coordinator.async_save_config()
-        async_cleanup_orphan_zone_room_registry(
-            self.hass, entry, coordinator.config
-        )
+        async_cleanup_orphan_zone_room_registry(self.hass, entry, coordinator.config)
         await coordinator.async_reload_entities()
         return self.async_abort(reason="reconfigure_successful")
 
@@ -865,9 +849,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_show_form(
                 step_id="reapply_globals",
                 data_schema=vol.Schema(
-                    {
-                        vol.Required("I confirm re-apply globals", default=False): bool
-                    }
+                    {vol.Required("I confirm re-apply globals", default=False): bool}
                 ),
                 errors={"base": "confirm_required"},
             )
@@ -1073,9 +1055,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vent_count = int(user_input.get(CONF_VENT_COUNT, 0) or 0)
                 if vent_count < 0:
                     errors[CONF_VENT_COUNT] = "required"
-                elif vent_count < 1 and _blank(
-                    user_input.get(CONF_TEMPERATURE_ENTITY)
-                ):
+                elif vent_count < 1 and _blank(user_input.get(CONF_TEMPERATURE_ENTITY)):
                     errors[CONF_VENT_COUNT] = "required"
 
                 if errors:
@@ -1093,9 +1073,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     pending_room,
                     context="add",
                     basics_step_id="add_room",
-                    basics_schema=self._reconfigure_room_basics_schema(
-                        coordinator
-                    ),
+                    basics_schema=self._reconfigure_room_basics_schema(coordinator),
                 )
 
             return self._async_show_room_wiring_form(
@@ -1133,9 +1111,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 room = coordinator.config.rooms[self._flow_data[CONF_ROOM_ID]]
                 return self._async_show_room_wiring_form(
                     step_id="edit_room",
-                    data_schema=self._reconfigure_room_basics_schema(
-                        coordinator, room
-                    ),
+                    data_schema=self._reconfigure_room_basics_schema(coordinator, room),
                 )
 
             if CONF_ROOM_ID in user_input and CONF_AREA_ID not in user_input:
@@ -1143,9 +1119,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 room = coordinator.config.rooms[user_input[CONF_ROOM_ID]]
                 return self._async_show_room_wiring_form(
                     step_id="edit_room",
-                    data_schema=self._reconfigure_room_basics_schema(
-                        coordinator, room
-                    ),
+                    data_schema=self._reconfigure_room_basics_schema(coordinator, room),
                 )
 
             if CONF_AREA_ID in user_input:
@@ -1158,9 +1132,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vent_count = int(user_input.get(CONF_VENT_COUNT, 0) or 0)
                 if vent_count < 0:
                     errors[CONF_VENT_COUNT] = "required"
-                elif vent_count < 1 and _blank(
-                    user_input.get(CONF_TEMPERATURE_ENTITY)
-                ):
+                elif vent_count < 1 and _blank(user_input.get(CONF_TEMPERATURE_ENTITY)):
                     errors[CONF_VENT_COUNT] = "required"
 
                 room = coordinator.config.rooms[self._flow_data[CONF_ROOM_ID]]
@@ -1168,9 +1140,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self._async_show_room_wiring_form(
                         step_id="edit_room",
                         data_schema=self._schema_with_suggestions(
-                            self._reconfigure_room_basics_schema(
-                                coordinator, room
-                            ),
+                            self._reconfigure_room_basics_schema(coordinator, room),
                             user_input,
                         ),
                         errors=errors,
@@ -1274,9 +1244,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         description_placeholders=placeholders,
                     )
 
-                await coordinator.storage.async_delete_zone(
-                    coordinator.config, zone_id
-                )
+                await coordinator.storage.async_delete_zone(coordinator.config, zone_id)
                 async_cleanup_orphan_zone_room_registry(
                     self.hass, entry, coordinator.config
                 )
@@ -1356,9 +1324,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         description_placeholders=placeholders,
                     )
 
-                await coordinator.storage.async_delete_room(
-                    coordinator.config, room_id
-                )
+                await coordinator.storage.async_delete_room(coordinator.config, room_id)
                 async_cleanup_orphan_zone_room_registry(
                     self.hass, entry, coordinator.config
                 )
@@ -1420,9 +1386,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         bridge_fn = (
             bridge.suggest_duct_pressure_entity_id if bridge else (lambda _: None)
         )
-        vents = FlairZoningStorage.build_vents(
-            vent_rows, bridge_fn, room_name=name
-        )
+        vents = FlairZoningStorage.build_vents(vent_rows, bridge_fn, room_name=name)
         if not vents and existing_room is not None:
             vents = list(existing_room.vents)
 
@@ -1485,8 +1449,8 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         selected_area = _read_area_id(user_input) or area_id
         area = area_registry.async_get_area(selected_area) if selected_area else None
         name = user_input.get(CONF_ROOM_NAME) or (area.name if area else "Room")
-        resolved_zone_id = user_input.get("zone_id") or zone_id or self._flow_data.get(
-            "zone_id"
+        resolved_zone_id = (
+            user_input.get("zone_id") or zone_id or self._flow_data.get("zone_id")
         )
         assert resolved_zone_id
 
@@ -1494,9 +1458,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         bridge_fn = (
             bridge.suggest_duct_pressure_entity_id if bridge else (lambda _: None)
         )
-        vents = FlairZoningStorage.build_vents(
-            vent_rows, bridge_fn, room_name=name
-        )
+        vents = FlairZoningStorage.build_vents(vent_rows, bridge_fn, room_name=name)
         vents_from_count = CONF_VENT_COUNT in user_input
         if not vents and existing_room is not None and not vents_from_count:
             vents = list(existing_room.vents)
@@ -1634,9 +1596,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if early_errors:
             return self.async_show_form(
                 step_id=basics_step_id,
-                data_schema=self._schema_with_suggestions(
-                    basics_schema, pending_room
-                ),
+                data_schema=self._schema_with_suggestions(basics_schema, pending_room),
                 errors=early_errors,
             )
 
@@ -1677,9 +1637,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if room_errors:
             return self.async_show_form(
                 step_id=basics_step_id,
-                data_schema=self._schema_with_suggestions(
-                    basics_schema, pending_room
-                ),
+                data_schema=self._schema_with_suggestions(basics_schema, pending_room),
                 errors=room_errors,
             )
 
@@ -1690,9 +1648,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         assert coordinator is not None and entry is not None
         coordinator.config.rooms[room.room_id] = room
         await coordinator.async_save_config()
-        async_cleanup_orphan_zone_room_registry(
-            self.hass, entry, coordinator.config
-        )
+        async_cleanup_orphan_zone_room_registry(self.hass, entry, coordinator.config)
         await coordinator.async_reload_entities()
         return self.async_abort(reason="reconfigure_successful")
 
@@ -1801,9 +1757,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     def _comfort_number_selector() -> NumberSelector:
         return NumberSelector(
-            NumberSelectorConfig(
-                min=40, max=90, step=0.5, mode=NumberSelectorMode.BOX
-            )
+            NumberSelectorConfig(min=40, max=90, step=0.5, mode=NumberSelectorMode.BOX)
         )
 
     @staticmethod
@@ -1833,8 +1787,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if coordinator is not None:
                 return list(coordinator.config.zones.values())
         return [
-            ThermostatZone.from_dict(data)
-            for data in self._flow_data.get("zones", [])
+            ThermostatZone.from_dict(data) for data in self._flow_data.get("zones", [])
         ]
 
     def _rooms_for_mapping(self) -> list[ZoningRoom]:
@@ -1845,10 +1798,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             coordinator = hass.data[DOMAIN].get(entry.entry_id)
             if coordinator is not None:
                 return list(coordinator.config.rooms.values())
-        return [
-            ZoningRoom.from_dict(data)
-            for data in self._flow_data.get("rooms", [])
-        ]
+        return [ZoningRoom.from_dict(data) for data in self._flow_data.get("rooms", [])]
 
     def _used_climate_entity_ids(
         self, *, exclude_zone_id: str | None = None
@@ -1886,19 +1836,14 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 used.append(room.set_point_source_entity_id)
         return used
 
-    def _used_vent_entity_ids(
-        self, *, exclude_room_id: str | None = None
-    ) -> list[str]:
+    def _used_vent_entity_ids(self, *, exclude_room_id: str | None = None) -> list[str]:
         """Smart vent entities already claimed by rooms."""
         used: list[str] = []
         for room in self._rooms_for_mapping():
             if exclude_room_id and room.room_id == exclude_room_id:
                 continue
             for vent in room.vents:
-                if (
-                    vent.entity_id
-                    and vent.vent_zoning_type != VentZoningType.MANUAL
-                ):
+                if vent.entity_id and vent.vent_zoning_type != VentZoningType.MANUAL:
                     used.append(vent.entity_id)
         return used
 
@@ -2077,9 +2022,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     def _threshold_number_selector() -> NumberSelector:
         return NumberSelector(
-            NumberSelectorConfig(
-                min=0.1, max=10, step=0.1, mode=NumberSelectorMode.BOX
-            )
+            NumberSelectorConfig(min=0.1, max=10, step=0.1, mode=NumberSelectorMode.BOX)
         )
 
     @staticmethod
@@ -2252,9 +2195,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             fields[
                 _required_key(
                     source_key,
-                    self._comfort_source_for_form(
-                        form_input, room, field, source_key
-                    ),
+                    self._comfort_source_for_form(form_input, room, field, source_key),
                 )
             ] = self._comfort_source_selector(options, field)
 
@@ -2265,7 +2206,9 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 room_default = self._room_comfort_default(room, field)
                 if room_default is not None:
                     suggested = room_default
-            fields[_optional_key(value_key, suggested)] = self._comfort_number_selector()
+            fields[_optional_key(value_key, suggested)] = (
+                self._comfort_number_selector()
+            )
         return fields
 
     def _room_threshold_schema_fields(
@@ -2283,9 +2226,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             fields[
                 _required_key(
                     source_key,
-                    self._comfort_source_for_form(
-                        form_input, room, field, source_key
-                    ),
+                    self._comfort_source_for_form(form_input, room, field, source_key),
                 )
             ] = self._threshold_source_selector(
                 options,
@@ -2299,7 +2240,9 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 room_default = self._room_comfort_default(room, field)
                 if room_default is not None:
                     suggested = room_default
-            fields[_optional_key(value_key, suggested)] = self._threshold_number_selector()
+            fields[_optional_key(value_key, suggested)] = (
+                self._threshold_number_selector()
+            )
         return fields
 
     def _user_schema(self) -> vol.Schema:
@@ -2533,8 +2476,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _optional_key(
                     VENT_FIELD_ENTITY,
                     vent.entity_id
-                    if vent
-                    and vent.vent_zoning_type != VentZoningType.MANUAL
+                    if vent and vent.vent_zoning_type != VentZoningType.MANUAL
                     else vol.UNDEFINED,
                 ): self._entity_selector(
                     domain=["cover", "input_select", "template"],
@@ -2547,12 +2489,12 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ),
             }
             if include_type:
-                section_fields[_optional_key(
-                    VENT_FIELD_TYPE,
-                    str(vent.vent_zoning_type)
-                    if vent
-                    else VentZoningType.SMART,
-                )] = _vent_zoning_type_selector()
+                section_fields[
+                    _optional_key(
+                        VENT_FIELD_TYPE,
+                        str(vent.vent_zoning_type) if vent else VentZoningType.SMART,
+                    )
+                ] = _vent_zoning_type_selector()
             fields[vol.Required(vent_section_key(index))] = section(
                 vol.Schema(section_fields),
                 {"collapsed": False},
@@ -2716,9 +2658,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     exclude_entities=self._used_temperature_entity_ids(
                         exclude_room_id=room.room_id if room else None
                     ),
-                    keep_entity_id=(
-                        room.temperature_entity_id if room else None
-                    ),
+                    keep_entity_id=(room.temperature_entity_id if room else None),
                 ),
                 _optional_key(
                     CONF_SET_POINT_CLIMATE,
@@ -2728,9 +2668,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     exclude_entities=self._used_set_point_climate_ids(
                         exclude_room_id=room.room_id if room else None
                     ),
-                    keep_entity_id=(
-                        room.set_point_source_entity_id if room else None
-                    ),
+                    keep_entity_id=(room.set_point_source_entity_id if room else None),
                 ),
                 _required_key(CONF_VENT_COUNT, str(vent_count)): _vent_count_selector(),
                 _optional_key(
@@ -2862,9 +2800,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             SelectOptionDict(value="delete_zone", label="Delete zone"),
                             SelectOptionDict(value="add_room", label="Add room"),
                             SelectOptionDict(value="edit_room", label="Edit room"),
-                            SelectOptionDict(
-                                value="delete_room", label="Delete room"
-                            ),
+                            SelectOptionDict(value="delete_room", label="Delete room"),
                             SelectOptionDict(
                                 value="reapply_globals",
                                 label="Re-apply global settings to all zones/rooms",

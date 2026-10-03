@@ -304,7 +304,9 @@ def reset_room_overrides_to_inherit(room: ZoningRoom) -> None:
     ov.entry_entity_ids_source = "inherit"
 
 
-def reapply_globals_to_config(zones: dict[str, ThermostatZone], rooms: dict[str, ZoningRoom]) -> None:
+def reapply_globals_to_config(
+    zones: dict[str, ThermostatZone], rooms: dict[str, ZoningRoom]
+) -> None:
     """Reset all zone and room policy inheritable overrides to inherit.
 
     Preserves comfort ``set_point`` / ``min`` / ``max`` and does not clear
@@ -329,4 +331,3 @@ def reapply_zone_to_rooms(
         reset_room_overrides_to_inherit(room)
         count += 1
     return count
-

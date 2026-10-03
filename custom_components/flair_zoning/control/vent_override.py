@@ -15,9 +15,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-_COMMANDABLE = frozenset(
-    {VentPosition.OPEN, VentPosition.HALF, VentPosition.CLOSED}
-)
+_COMMANDABLE = frozenset({VentPosition.OPEN, VentPosition.HALF, VentPosition.CLOSED})
 _PENDING_VENT_WRITE_TTL_SECONDS = 10
 
 
@@ -152,12 +150,8 @@ def clear_zone_vent_position_overrides(
     for room in coordinator.config.rooms.values():
         if room.zone_id != zone_id:
             continue
-        runtime = coordinator.room_runtime.setdefault(
-            room.room_id, RoomRuntimeState()
-        )
-        if clear_room_vent_overrides_with_events(
-            coordinator, room.room_id, runtime
-        ):
+        runtime = coordinator.room_runtime.setdefault(room.room_id, RoomRuntimeState())
+        if clear_room_vent_overrides_with_events(coordinator, room.room_id, runtime):
             dirty = True
     return dirty
 

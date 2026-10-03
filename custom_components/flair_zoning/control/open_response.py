@@ -97,7 +97,7 @@ def room_has_open_suspend_room(
     hass = coordinator.hass
     global_options = coordinator.config.global_options
     zone = coordinator.config.zones.get(room.zone_id)
-    for sensor in room.window_door_sensors:
+    for sensor in effective_window_door_sensors(room, zone):
         if not sensor.entity_id or not sensor_is_open(hass, sensor.entity_id):
             continue
         if (
@@ -225,9 +225,7 @@ async def _async_apply_zone_open_response_hvac(
             runtime.open_response_applied_mode = str(action)
             return dirty
 
-    ok = await coordinator.bridge.async_set_climate_hvac_mode(
-        climate_id, target_mode
-    )
+    ok = await coordinator.bridge.async_set_climate_hvac_mode(climate_id, target_mode)
     if not ok:
         return False
     climate_mode = {

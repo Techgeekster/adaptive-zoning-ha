@@ -98,9 +98,7 @@ def classify_room_vent_plan(
         )
 
     if room.role == RoomRole.ACTUATOR:
-        position = (
-            VentPosition.HALF if zone_has_higher_demand else VentPosition.OPEN
-        )
+        position = VentPosition.HALF if zone_has_higher_demand else VentPosition.OPEN
         return RoomVentPlan(
             room_id=room.room_id,
             tier=TIER_ACTUATOR_YIELD,
@@ -193,9 +191,7 @@ def plan_zone_vent_targets(
         )
         demands = comfort_demands_conditioning(state, zone.hvac_mode)
         # Active set-point demand, or any mode-correctable bounds (incl. inactive).
-        demand_flags[room.room_id] = (bounds and demands) or (
-            room.active and demands
-        )
+        demand_flags[room.room_id] = (bounds and demands) or (room.active and demands)
 
     suspended = open_response_suspended_rooms or set()
     zone_has_demand = any(demand_flags.values())
@@ -270,9 +266,7 @@ def clamp_plans_to_back_pressure(
             else:
                 final[vent.entity_id] = plan.position
 
-    limit = max_allowed_restriction_weight(
-        vent_count, ratio=max_restriction_ratio
-    )
+    limit = max_allowed_restriction_weight(vent_count, ratio=max_restriction_ratio)
 
     def current_weight_sum() -> float:
         total = 0.0
@@ -364,9 +358,7 @@ async def async_apply_zone_vent_plans(
     manual_ok = coordinator.manual_mode_ok
     stamped = now or datetime.now().astimezone()
     for room in rooms:
-        runtime = coordinator.room_runtime.setdefault(
-            room.room_id, RoomRuntimeState()
-        )
+        runtime = coordinator.room_runtime.setdefault(room.room_id, RoomRuntimeState())
         for vent in room.vents:
             if vent.vent_zoning_type != VentZoningType.SMART or not vent.entity_id:
                 continue
@@ -378,22 +370,14 @@ async def async_apply_zone_vent_plans(
             if vent_plan is None:
                 continue
             override = runtime.vent_position_overrides.get(vent.entity_id)
-            target = resolve_command_position(
-                room_plan=vent_plan, override=override
-            )
-            reported = coordinator.bridge.read_cover_reported_position(
-                vent.entity_id
-            )
+            target = resolve_command_position(room_plan=vent_plan, override=override)
+            reported = coordinator.bridge.read_cover_reported_position(vent.entity_id)
             if reported is not None:
                 vent.position = reported
-            if reported == target or (
-                reported is None and vent.position == target
-            ):
+            if reported == target or (reported is None and vent.position == target):
                 runtime.last_commanded_positions[vent.entity_id] = target
                 continue
-            mark_pending_vent_write(
-                coordinator, vent.entity_id, target, now=stamped
-            )
+            mark_pending_vent_write(coordinator, vent.entity_id, target, now=stamped)
             ok = await coordinator.bridge.async_set_vent_position(
                 vent.entity_id, target, manual_mode_ok=manual_ok
             )

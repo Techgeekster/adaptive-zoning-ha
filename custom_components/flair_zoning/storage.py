@@ -304,7 +304,10 @@ class FlairZoningStorage:
         if preset_id not in config.schedule_presets:
             raise ValueError(f"Unknown preset_id: {preset_id}")
         del config.schedule_presets[preset_id]
-        if getattr(config.global_options, "schedule_active_preset_id", None) == preset_id:
+        if (
+            getattr(config.global_options, "schedule_active_preset_id", None)
+            == preset_id
+        ):
             config.global_options.schedule_active_preset_id = None
         await self.async_save(config)
         return config

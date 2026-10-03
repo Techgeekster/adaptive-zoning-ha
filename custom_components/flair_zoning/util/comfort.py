@@ -29,9 +29,7 @@ def comfort_zone_display(
     field: str,
 ) -> str:
     """Format zone-effective comfort default for UI labels."""
-    value = effective_zone_float(
-        zone, global_options, field, f"default_{field}"
-    )
+    value = effective_zone_float(zone, global_options, field, f"default_{field}")
     return format_comfort_temperature(value, global_options.temperature_unit)
 
 
@@ -119,9 +117,7 @@ def apply_comfort_source_option(
     zone: ThermostatZone | None = None,
 ) -> None:
     """Switch set_point/min/max between inherit and a frozen custom value."""
-    choice = normalize_comfort_source_option(
-        option, global_options, field, zone=zone
-    )
+    choice = normalize_comfort_source_option(option, global_options, field, zone=zone)
     overrides = room.inheritable_overrides
     if choice == "inherit":
         setattr(overrides, field, InheritTriState.INHERIT)

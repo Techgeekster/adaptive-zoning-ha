@@ -11,10 +11,18 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.event import (
+    async_track_state_change_event,
+    async_track_time_interval,
+)
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DEFAULT_CONTROL_INTERVAL_SECONDS, DOMAIN, SIGNAL_ROOM_COMFORT_CHANGED, SIGNAL_ZONE_HVAC_MODE_CHANGED
+from .const import (
+    DEFAULT_CONTROL_INTERVAL_SECONDS,
+    DOMAIN,
+    SIGNAL_ROOM_COMFORT_CHANGED,
+    SIGNAL_ZONE_HVAC_MODE_CHANGED,
+)
 from .control.pipeline import ControlPipeline
 from .control.safety import recompute_room_roles
 from .entity_registry_fix import async_normalize_entity_ids
@@ -140,9 +148,7 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         if repair_stale_zone_thermostat_overrides(self):
             await self.storage.async_save(self.config)
-            _LOGGER.warning(
-                "Cleared legacy zone user thermostat override flags"
-            )
+            _LOGGER.warning("Cleared legacy zone user thermostat override flags")
         from .const import RECOMMENDED_HVAC_CLASH_SCRIPT_ENTITY_ID
 
         if (
@@ -313,9 +319,7 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             await self.async_request_refresh()
         except UpdateFailed as err:
-            _LOGGER.debug(
-                "Config saved; control pipeline refresh failed: %s", err
-            )
+            _LOGGER.debug("Config saved; control pipeline refresh failed: %s", err)
 
     async def async_reload_entities(self) -> None:
         """Request platform entity reload after structural config changes."""
@@ -339,7 +343,10 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return self.history_sync_status()
 
     async def _async_run_history_sync(self) -> None:
-        from .history_sync import async_resolve_ha_history_window, async_sync_zone_history
+        from .history_sync import (
+            async_resolve_ha_history_window,
+            async_sync_zone_history,
+        )
 
         zones = list(self.config.zones.items())
         total = max(len(zones), 1)
@@ -447,9 +454,19 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for zone in self.config.zones.values():
             if zone.zone_static_pressure_entity_id:
                 entity_ids.add(zone.zone_static_pressure_entity_id)
-            if getattr(zone.inheritable_overrides, "motion_entity_ids_source", "inherit") == "custom":
+            if (
+                getattr(
+                    zone.inheritable_overrides, "motion_entity_ids_source", "inherit"
+                )
+                == "custom"
+            ):
                 entity_ids.update(zone_motion_entity_ids_raw(zone))
-            if getattr(zone.inheritable_overrides, "entry_entity_ids_source", "inherit") == "custom":
+            if (
+                getattr(
+                    zone.inheritable_overrides, "entry_entity_ids_source", "inherit"
+                )
+                == "custom"
+            ):
                 for sensor in zone_window_door_sensors_raw(zone):
                     if sensor.entity_id:
                         entity_ids.add(sensor.entity_id)
@@ -462,10 +479,7 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if sensor.entity_id:
                     entity_ids.add(sensor.entity_id)
             for vent in room.vents:
-                if (
-                    vent.vent_zoning_type == VentZoningType.SMART
-                    and vent.entity_id
-                ):
+                if vent.vent_zoning_type == VentZoningType.SMART and vent.entity_id:
                     entity_ids.add(vent.entity_id)
                     if vent.duct_pressure_entity_id:
                         entity_ids.add(vent.duct_pressure_entity_id)
@@ -489,9 +503,7 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         else:
             await self.async_request_refresh()
 
-    def _find_smart_vent(
-        self, entity_id: str
-    ) -> tuple[ZoningRoom, Any] | None:
+    def _find_smart_vent(self, entity_id: str) -> tuple[ZoningRoom, Any] | None:
         """Return the configured room and smart vent for a cover entity."""
         for room in self.config.rooms.values():
             for vent in room.vents:
@@ -570,14 +582,10 @@ class FlairZoningCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         def _on_control_entity_change(event) -> None:
             entity_id = event.data.get("entity_id")
             if entity_id in self._climate_entity_ids:
-                self.hass.async_create_task(
-                    self._async_handle_climate_change(event)
-                )
+                self.hass.async_create_task(self._async_handle_climate_change(event))
                 return
             if entity_id and self._find_smart_vent(entity_id) is not None:
-                self.hass.async_create_task(
-                    self._async_handle_smart_vent_change(event)
-                )
+                self.hass.async_create_task(self._async_handle_smart_vent_change(event))
                 return
             self.hass.async_create_task(self.async_request_refresh())
 

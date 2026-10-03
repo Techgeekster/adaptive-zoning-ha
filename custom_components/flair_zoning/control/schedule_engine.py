@@ -71,9 +71,7 @@ def find_current_block(
     return None
 
 
-def find_next_change(
-    blocks: list[ScheduleBlock], when: datetime
-) -> datetime | None:
+def find_next_change(blocks: list[ScheduleBlock], when: datetime) -> datetime | None:
     """Return the next start or end boundary after ``when``, or None."""
     if not blocks:
         return None
@@ -198,7 +196,10 @@ def _clear_manual_override(
     runtime.manual_override_at = None
     dirty = previous_active or True
     if reset_to_zone:
-        from .comfort import reset_room_set_point_to_zone, clear_schedule_set_point_override
+        from .comfort import (
+            reset_room_set_point_to_zone,
+            clear_schedule_set_point_override,
+        )
 
         clear_schedule_set_point_override(runtime, room=room)
         reset_room_set_point_to_zone(
@@ -206,9 +207,7 @@ def _clear_manual_override(
             zone=zone,
             global_options=coordinator.config.global_options,
         )
-    _LOGGER.info(
-        "Manual override cleared for %s (%s)", room.room_id, reason
-    )
+    _LOGGER.info("Manual override cleared for %s (%s)", room.room_id, reason)
     if previous_active != room.active:
         coordinator.events.fire_room_active_changed(
             room, previous_active=previous_active, zone=zone
@@ -472,10 +471,7 @@ def _room_has_persisted_user_hold(room, runtime: RoomRuntimeState) -> bool:
 
     if runtime.schedule_override_active or room.runtime_state.schedule_override_active:
         return True
-    if (
-        runtime.override_eco_mode_active
-        or room.runtime_state.override_eco_mode_active
-    ):
+    if runtime.override_eco_mode_active or room.runtime_state.override_eco_mode_active:
         return True
     if runtime.manual_override_at is not None or room.runtime_state.active_hold_at:
         return True
@@ -499,8 +495,7 @@ def _room_has_persisted_user_hold(room, runtime: RoomRuntimeState) -> bool:
     if (
         room.runtime_state.active
         and room.active
-        and room.active_reason
-        not in (None, ActiveReason.SCHEDULE, ActiveReason.MOTION)
+        and room.active_reason not in (None, ActiveReason.SCHEDULE, ActiveReason.MOTION)
     ):
         return True
     if _room_has_custom_comfort_overrides(room):
@@ -510,7 +505,10 @@ def _room_has_persisted_user_hold(room, runtime: RoomRuntimeState) -> bool:
 
 def _room_needs_startup_schedule_seed(room, runtime: RoomRuntimeState) -> bool:
     """True only for a never-seeded room with no stored comfort/user overrides."""
-    if runtime.current_schedule_block_id or room.runtime_state.current_schedule_block_id:
+    if (
+        runtime.current_schedule_block_id
+        or room.runtime_state.current_schedule_block_id
+    ):
         return False
     if _room_has_persisted_user_hold(room, runtime):
         return False

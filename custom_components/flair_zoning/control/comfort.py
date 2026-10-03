@@ -42,9 +42,7 @@ def effective_motion_timeout_minutes(
     zone: ThermostatZone | None = None,
 ) -> int:
     """Return effective motion timeout in minutes (FR-013 / FR-036)."""
-    return _effective_motion_timeout_minutes(
-        room, global_options, zone=zone
-    )
+    return _effective_motion_timeout_minutes(room, global_options, zone=zone)
 
 
 def _read_temperature(
@@ -62,7 +60,9 @@ def _read_temperature(
         value = float(state.state)
     except (TypeError, ValueError):
         return None
-    unit = state.attributes.get("unit_of_measurement") or global_options.temperature_unit
+    unit = (
+        state.attributes.get("unit_of_measurement") or global_options.temperature_unit
+    )
     return normalize_temperature(value, str(unit), global_options.temperature_unit)
 
 
@@ -146,9 +146,7 @@ def room_outside_active_setpoint_threshold(
     zone: ThermostatZone | None = None,
 ) -> bool:
     """True when room temp is outside the *active* set-point band (within min/max)."""
-    temperature = _read_temperature(
-        hass, room.temperature_entity_id, global_options
-    )
+    temperature = _read_temperature(hass, room.temperature_entity_id, global_options)
     if temperature is None:
         return False
     targets = effective_comfort_targets(room, global_options, zone=zone)
@@ -195,9 +193,7 @@ def evaluate_comfort_state(
     Active room outside its active threshold), set-point hysteresis is skipped
     so Active demand takes priority; min/max violations still apply.
     """
-    temperature = _read_temperature(
-        hass, room.temperature_entity_id, global_options
-    )
+    temperature = _read_temperature(hass, room.temperature_entity_id, global_options)
     if temperature is None:
         # No sensor → no set-point demand (do not keep a stale above/under).
         return ComfortState.AT_TARGET
@@ -260,9 +256,7 @@ def apply_motion_active_transitions(
 
     changed = False
     timeout = timedelta(
-        minutes=effective_motion_timeout_minutes(
-            room, global_options, zone=zone
-        )
+        minutes=effective_motion_timeout_minutes(room, global_options, zone=zone)
     )
 
     if _motion_detected(hass, room, zone=zone):
@@ -281,9 +275,7 @@ def apply_motion_active_transitions(
     ):
         room.active = False
         room.active_reason = None
-        reset_room_set_point_to_zone(
-            room, zone=zone, global_options=global_options
-        )
+        reset_room_set_point_to_zone(room, zone=zone, global_options=global_options)
         clear_schedule_set_point_override(runtime, room=room)
         changed = True
     return changed
@@ -306,9 +298,7 @@ def set_room_active_manual(
 
         if not active and zone is not None and global_options is not None:
             clear_schedule_set_point_override(runtime, room=room)
-            reset_room_set_point_to_zone(
-                room, zone=zone, global_options=global_options
-            )
+            reset_room_set_point_to_zone(room, zone=zone, global_options=global_options)
         else:
             sync_persisted_room_runtime(room, runtime)
 
@@ -336,10 +326,7 @@ def activate_room_user_set_point(
 ) -> bool:
     """Activate room for user set-point change (FR-014). Return True if changed."""
     stamped = datetime.now().astimezone()
-    if (
-        room.active
-        and room.active_reason == ActiveReason.USER_SET_POINT_CHANGE
-    ):
+    if room.active and room.active_reason == ActiveReason.USER_SET_POINT_CHANGE:
         # Refresh hold clock so further dial changes extend the timeout.
         if runtime is not None:
             runtime.manual_override_at = stamped
@@ -425,9 +412,7 @@ def reset_room_set_point_to_zone(
     from ..util.inherit import effective_zone_float
 
     zone_sp = float(
-        effective_zone_float(
-            zone, global_options, "set_point", "default_set_point"
-        )
+        effective_zone_float(zone, global_options, "set_point", "default_set_point")
     )
     current_override = room.inheritable_overrides.set_point
     if (

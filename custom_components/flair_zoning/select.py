@@ -25,10 +25,21 @@ from .device_registry import (
     zone_select_unique_id,
 )
 from .util.sensors import room_uses_custom_entry_entities
-from .entity import FlairRoomComfortRefreshMixin, FlairZoningCoordinatorEntity, FlairZoningEntityMixin
+from .entity import (
+    FlairRoomComfortRefreshMixin,
+    FlairZoningCoordinatorEntity,
+    FlairZoningEntityMixin,
+)
 from .entity_names import room_select_display_name, zone_select_display_name
 from .events import FlairZoningEventDispatcher
-from .models import HvacMode, InheritTriState, OpenResponse, SuspendZoneThermostatMode, VentPosition, VentZoningType
+from .models import (
+    HvacMode,
+    InheritTriState,
+    OpenResponse,
+    SuspendZoneThermostatMode,
+    VentPosition,
+    VentZoningType,
+)
 from .models.room_runtime import RoomRuntimeState
 from .util.inherit import is_inherit
 from .util.comfort import (
@@ -119,17 +130,11 @@ async def async_setup_entry(
     coordinator: FlairZoningCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[SelectEntity] = []
     for zone_id, zone in coordinator.config.zones.items():
-        entities.append(
-            ZoneHvacModeSelect(coordinator, entry.entry_id, zone_id, zone)
-        )
-        entities.append(
-            ZoneFanModeSelect(coordinator, entry.entry_id, zone_id, zone)
-        )
+        entities.append(ZoneHvacModeSelect(coordinator, entry.entry_id, zone_id, zone))
+        entities.append(ZoneFanModeSelect(coordinator, entry.entry_id, zone_id, zone))
         for field in ZONE_INHERIT_SELECTS:
             entities.append(
-                ZoneInheritSelect(
-                    coordinator, entry.entry_id, zone_id, zone, field
-                )
+                ZoneInheritSelect(coordinator, entry.entry_id, zone_id, zone, field)
             )
         entities.append(
             ZoneSuspendZoneThermostatModeSelect(
@@ -199,7 +204,9 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class ZoneHvacModeSelect(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SelectEntity):
+class ZoneHvacModeSelect(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SelectEntity
+):
     """Zone HVAC mode including zoning-only Eco (not read from thermostat)."""
 
     def __init__(self, coordinator, entry_id, zone_id, zone) -> None:
@@ -229,7 +236,9 @@ class ZoneHvacModeSelect(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, S
         await apply_zone_hvac_mode_selection(self.coordinator, zone, mode)
 
 
-class ZoneFanModeSelect(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SelectEntity):
+class ZoneFanModeSelect(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SelectEntity
+):
     """Pass-through fan mode control for the zone's physical thermostat."""
 
     _attr_icon = "mdi:fan"
@@ -288,7 +297,9 @@ class ZoneFanModeSelect(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, Se
         self.async_write_ha_state()
 
 
-class ZoneInheritSelect(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SelectEntity):
+class ZoneInheritSelect(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SelectEntity
+):
     """Zone inheritable setting select (inherit global or override)."""
 
     def __init__(self, coordinator, entry_id, zone_id, zone, field: str) -> None:
@@ -363,16 +374,10 @@ class ZoneInheritSelect(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, Se
             return "inherit" if is_inherit(value) else str(value)
         if self._field == "motion_entity_source":
             return (
-                "custom"
-                if not is_inherit(ov.motion_entity_ids_source)
-                else "inherit"
+                "custom" if not is_inherit(ov.motion_entity_ids_source) else "inherit"
             )
         if self._field == "entry_entity_source":
-            return (
-                "custom"
-                if not is_inherit(ov.entry_entity_ids_source)
-                else "inherit"
-            )
+            return "custom" if not is_inherit(ov.entry_entity_ids_source) else "inherit"
         return "inherit"
 
     @property
@@ -643,9 +648,7 @@ class SmartVentPositionOverrideSelect(
         )
 
         if position is not None and self.coordinator.manual_mode_ok:
-            mark_pending_vent_write(
-                self.coordinator, vent.entity_id, position
-            )
+            mark_pending_vent_write(self.coordinator, vent.entity_id, position)
             ok = await self.coordinator.bridge.async_set_vent_position(
                 vent.entity_id,
                 position,
@@ -708,11 +711,7 @@ class RoomInheritSelect(
         overrides = room.inheritable_overrides
         if self._field in COMFORT_SOURCE_FIELD_MAP:
             target = COMFORT_SOURCE_FIELD_MAP[self._field]
-            return (
-                "custom"
-                if comfort_override_is_custom(room, target)
-                else "inherit"
-            )
+            return "custom" if comfort_override_is_custom(room, target) else "inherit"
         if self._field == "sensor_fallback":
             return str(overrides.sensor_fallback)
         if self._field == "vent_fallback":
@@ -778,9 +777,7 @@ class RoomInheritSelect(
                 else OpenResponse(canonical)
             )
         elif self._field == "set_point_threshold":
-            apply_threshold_source_option(
-                room, global_options, canonical, zone=zone
-            )
+            apply_threshold_source_option(room, global_options, canonical, zone=zone)
         elif self._field == "inactive_set_point_threshold":
             apply_threshold_source_option(
                 room, global_options, canonical, zone=zone, inactive=True
@@ -880,7 +877,5 @@ class WindowDoorSensorOpenResponseSelect(
             return
         room = self.coordinator.config.rooms[self._room_id]
         sensor = room.window_door_sensors[self._sensor_index]
-        sensor.open_response_override = (
-            "inherit_room" if key == "inherit_room" else key
-        )
+        sensor.open_response_override = "inherit_room" if key == "inherit_room" else key
         await self.coordinator.async_save_config(room_id=self._room_id)

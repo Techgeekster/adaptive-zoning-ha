@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import logging
-import voluptuous as vol
 
+import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
 
@@ -12,8 +12,8 @@ from .const import DOMAIN
 from .control.comfort import set_room_active_automation
 from .control.room_auto import async_return_room_to_auto
 from .coordinator import FlairZoningCoordinator
-from .models.room_runtime import RoomRuntimeState
 from .lovelace_generator import async_regenerate_lovelace
+from .models.room_runtime import RoomRuntimeState
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,6 +22,7 @@ SERVICE_RETURN_ROOM_TO_AUTO = "return_room_to_auto"
 SERVICE_REGENERATE_LOVELACE = "regenerate_lovelace"
 SERVICE_REAPPLY_GLOBAL_SETTINGS = "reapply_global_settings"
 SERVICE_REAPPLY_ZONE_SETTINGS = "reapply_zone_settings"
+SERVICE_RUN_CONTROL_CYCLE = "run_control_cycle"
 
 SET_ROOM_ACTIVE_SCHEMA = vol.Schema(
     {
@@ -98,7 +99,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     async def async_regenerate(call: ServiceCall) -> None:
         coordinator = _first_coordinator(hass)
         if coordinator is None:
-            _LOGGER.warning("No Flair Zoning config entry loaded for regenerate_lovelace")
+            _LOGGER.warning(
+                "No Flair Zoning config entry loaded for regenerate_lovelace"
+            )
             return
         path = await async_regenerate_lovelace(coordinator)
         _LOGGER.info("Regenerated Lovelace templates at %s", path)
@@ -136,6 +139,20 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             count,
         )
 
+    async def async_run_control_cycle(call: ServiceCall) -> None:
+        """Force one coordinator control cycle (debug / troubleshooting)."""
+        del call
+        coordinator = _first_coordinator(hass)
+        if coordinator is None:
+            _LOGGER.warning("No Flair Zoning config entry loaded for run_control_cycle")
+            return
+        await coordinator.async_request_refresh()
+        error = coordinator._last_pipeline_error
+        if error:
+            _LOGGER.warning("Control cycle finished with pipeline error: %s", error)
+            return
+        _LOGGER.info("Completed one Flair Zoning control cycle")
+
     for service_name, handler, schema in (
         (SERVICE_SET_ROOM_ACTIVE, async_set_room_active, SET_ROOM_ACTIVE_SCHEMA),
         (
@@ -154,6 +171,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             async_reapply_zone_settings,
             REAPPLY_ZONE_SETTINGS_SCHEMA,
         ),
+        (SERVICE_RUN_CONTROL_CYCLE, async_run_control_cycle, None),
     ):
         if hass.services.has_service(DOMAIN, service_name):
             hass.services.async_remove(DOMAIN, service_name)
@@ -162,9 +180,10 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         else:
             hass.services.async_register(DOMAIN, service_name, handler)
     _LOGGER.debug(
-        "Registered Flair Zoning services including %s and %s",
+        "Registered Flair Zoning services including %s, %s, and %s",
         SERVICE_REAPPLY_GLOBAL_SETTINGS,
         SERVICE_REAPPLY_ZONE_SETTINGS,
+        SERVICE_RUN_CONTROL_CYCLE,
     )
 
 
@@ -178,6 +197,7 @@ async def async_unload_services(hass: HomeAssistant) -> None:
         SERVICE_REGENERATE_LOVELACE,
         SERVICE_REAPPLY_GLOBAL_SETTINGS,
         SERVICE_REAPPLY_ZONE_SETTINGS,
+        SERVICE_RUN_CONTROL_CYCLE,
     ):
         if hass.services.has_service(DOMAIN, service_name):
             hass.services.async_remove(DOMAIN, service_name)

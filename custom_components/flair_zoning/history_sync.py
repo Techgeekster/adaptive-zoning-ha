@@ -132,7 +132,9 @@ def prune_history_daily_hours(
     if retention_days <= 0:
         return {}
     tz = ZoneInfo(tz_name)
-    cutoff = (dt_util.as_local(now).astimezone(tz) - timedelta(days=retention_days)).date()
+    cutoff = (
+        dt_util.as_local(now).astimezone(tz) - timedelta(days=retention_days)
+    ).date()
     cutoff_key = cutoff.isoformat()
     return {
         day: {str(mode): float(hours) for mode, hours in values.items()}
@@ -499,10 +501,9 @@ def _action_from_history_row(
         tracked_action = str(attr_action)
     raw = tracked_action
     # Climates in fan_only often report idle; treat as fan for runtime charts.
-    if (
-        str(state or "").strip().lower() in ("fan", "fan_only")
-        and str(raw or "").strip().lower() in ("", "idle", "off", "unknown", "unavailable")
-    ):
+    if str(state or "").strip().lower() in ("fan", "fan_only") and str(
+        raw or ""
+    ).strip().lower() in ("", "idle", "off", "unknown", "unavailable"):
         return "fan", tracked_action or "fan", sensor_action
     if raw in (None, "unknown", "unavailable", ""):
         return None, tracked_action, sensor_action
@@ -541,10 +542,7 @@ def overlay_eco_on_action_timeline(
     if not zone_mode_points:
         return action_points
     boundaries = sorted(
-        {
-            dt_util.as_utc(when)
-            for when, _mode in action_points + zone_mode_points
-        }
+        {dt_util.as_utc(when) for when, _mode in action_points + zone_mode_points}
     )
     merged: list[tuple[datetime, str]] = []
     for moment in boundaries:
@@ -619,7 +617,9 @@ def build_action_change_points(
     return deduped
 
 
-def action_at(points: list[tuple[datetime, str]], moment: datetime, default: str = "idle") -> str:
+def action_at(
+    points: list[tuple[datetime, str]], moment: datetime, default: str = "idle"
+) -> str:
     """Return the active mode at ``moment``."""
     target = dt_util.as_utc(moment)
     chosen = default
@@ -946,7 +946,9 @@ async def async_sync_zone_history(
     daily_hours = compute_daily_mode_hours(points, start, end, tz_name)
     runtime_state = zone.runtime_state
     runtime_state.history_sync_at = dt_util.utcnow().isoformat()
-    span_days = max(1, int((dt_util.as_utc(end) - dt_util.as_utc(start)).total_seconds() // 86400))
+    span_days = max(
+        1, int((dt_util.as_utc(end) - dt_util.as_utc(start)).total_seconds() // 86400)
+    )
     runtime_state.history_sync_range = f"recorder_{span_days}d"
     merge_daily_hours_into_store(
         runtime_state,

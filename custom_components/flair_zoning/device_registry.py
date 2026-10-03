@@ -141,9 +141,7 @@ def async_cleanup_orphan_zone_room_registry(
         if reg_entity.config_entry_id != entry.entry_id:
             continue
         unique_id = reg_entity.unique_id or ""
-        if not (
-            unique_id.startswith(zone_prefix) or unique_id.startswith(room_prefix)
-        ):
+        if not (unique_id.startswith(zone_prefix) or unique_id.startswith(room_prefix)):
             continue
         if unique_id in expected_unique_ids:
             continue
@@ -244,9 +242,7 @@ def allocate_manual_vent_entity_id(
     entity_id = f"select.{object_id}"
     suffix = 2
     while entity_id in used:
-        object_id = manual_vent_position_object_id(
-            room_name, vent_name, suffix=suffix
-        )
+        object_id = manual_vent_position_object_id(room_name, vent_name, suffix=suffix)
         entity_id = f"select.{object_id}"
         suffix += 1
     used.add(entity_id)
@@ -271,6 +267,4 @@ def smart_vent_obstructed_unique_id(vent: ZoningVent) -> str:
 def smart_vent_position_override_unique_id(vent: ZoningVent) -> str:
     """Unique id for transient smart-vent position override select (FR-015l)."""
     object_id = (vent.entity_id or "cover.vent").split(".", 1)[-1]
-    return (
-        f"{ENTITY_PREFIX}vent_{make_entity_slug(object_id)}_position_override"
-    )
+    return f"{ENTITY_PREFIX}vent_{make_entity_slug(object_id)}_position_override"

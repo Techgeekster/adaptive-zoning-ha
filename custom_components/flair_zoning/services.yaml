@@ -64,3 +64,10 @@ reapply_zone_settings:
       required: true
       selector:
         boolean:
+
+run_control_cycle:
+  name: Run control cycle
+  description: >-
+    Force one comfort and safety evaluation now. For troubleshooting a stuck
+    state. Normal operation already runs this cycle on events and on the
+    control interval. Safe to call while the integration is in use.

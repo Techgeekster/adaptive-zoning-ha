@@ -9,7 +9,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_RESTORED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.entity_platform import AddEntitiesCallback, async_get_platforms
+from homeassistant.helpers.entity_platform import (
+    AddEntitiesCallback,
+    async_get_platforms,
+)
 
 from .const import DOMAIN
 from .coordinator import FlairZoningCoordinator
@@ -22,7 +25,11 @@ from .device_registry import (
     zone_status_unique_id,
 )
 from .control.runtime_tracker import RUNTIME_SENSOR_MODES
-from .entity import FlairRoomComfortRefreshMixin, FlairZoningCoordinatorEntity, FlairZoningEntityMixin
+from .entity import (
+    FlairRoomComfortRefreshMixin,
+    FlairZoningCoordinatorEntity,
+    FlairZoningEntityMixin,
+)
 from .models import ThermostatZone, VentZoningType
 from .storage import ensure_zone_records
 from .util.temperature import integration_temperature_unit, normalize_temperature
@@ -154,8 +161,7 @@ async def async_ensure_zone_status_entities(
     platform = _get_sensor_platform(hass, entry)
     if platform is None:
         _LOGGER.error(
-            "Zone status sensors missing but sensor platform is unavailable "
-            "(zones=%s)",
+            "Zone status sensors missing but sensor platform is unavailable (zones=%s)",
             ", ".join(zone.name for zone in coordinator.config.zones.values()),
         )
         return
@@ -208,12 +214,8 @@ async def async_setup_entry(
                 RoomComfortStateSensor(
                     coordinator, entry.entry_id, room_id, room, zone
                 ),
-                RoomTemperatureSensor(
-                    coordinator, entry.entry_id, room_id, room, zone
-                ),
-                RoomStatusSensor(
-                    coordinator, entry.entry_id, room_id, room, zone
-                ),
+                RoomTemperatureSensor(coordinator, entry.entry_id, room_id, room, zone),
+                RoomStatusSensor(coordinator, entry.entry_id, room_id, room, zone),
                 RoomHoldingUntilSensor(
                     coordinator, entry.entry_id, room_id, room, zone
                 ),
@@ -227,7 +229,9 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class RoomActiveReasonSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class RoomActiveReasonSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Why a room is currently Active."""
 
     def __init__(
@@ -255,7 +259,9 @@ class RoomActiveReasonSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntit
         return str(room.active_reason) if room.active_reason else None
 
 
-class RoomComfortStateSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class RoomComfortStateSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Room comfort relative to set-point band."""
 
     def __init__(
@@ -280,7 +286,9 @@ class RoomComfortStateSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntit
         return str(self.coordinator.config.rooms[self._room_id].comfort_state)
 
 
-class RoomTemperatureSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class RoomTemperatureSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Mirrored room temperature converted to the integration unit."""
 
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -335,7 +343,9 @@ class RoomTemperatureSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity
         )
 
 
-class RoomStatusSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class RoomStatusSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Room status summary (FR-027): short state + rollup attributes."""
 
     _attr_icon = "mdi:home-analytics"
@@ -401,7 +411,9 @@ class RoomStatusSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, Sen
         return self._status_summary()
 
 
-class RoomHoldingUntilSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class RoomHoldingUntilSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Human-readable 'Holding until …' for manual overrides / schedule holds."""
 
     _attr_icon = "mdi:timer-sand"
@@ -498,7 +510,9 @@ class RoomHoldingUntilSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntit
         }
 
 
-class ZoneHvacActionSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class ZoneHvacActionSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Observed HVAC action from the zone's linked thermostat (Recorder)."""
 
     _attr_icon = "mdi:hvac"
@@ -521,10 +535,14 @@ class ZoneHvacActionSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity,
     @property
     def native_value(self) -> str:
         """Return the linked thermostat action (heating/cooling/idle/...)."""
-        return str(self.coordinator.config.zones[self._zone_id].runtime_state.hvac_action)
+        return str(
+            self.coordinator.config.zones[self._zone_id].runtime_state.hvac_action
+        )
 
 
-class ZoneRuntimeSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class ZoneRuntimeSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Cumulative HVAC runtime hours per mode (Recorder total_increasing)."""
 
     _attr_icon = "mdi:timer-outline"
@@ -562,7 +580,9 @@ class ZoneRuntimeSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, Se
         )
 
 
-class ZoneStatusSensor(FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity):
+class ZoneStatusSensor(
+    FlairZoningEntityMixin, FlairZoningCoordinatorEntity, SensorEntity
+):
     """Zone status summary: short state + rollup attributes."""
 
     _attr_icon = "mdi:home-thermometer"

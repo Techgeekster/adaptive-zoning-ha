@@ -51,10 +51,7 @@ def room_user_override_reasons(
 ) -> list[str]:
     """Return human-readable override reasons currently active for a room."""
     reasons: list[str] = []
-    if (
-        room.active
-        and room.active_reason in USER_OVERRIDE_ACTIVE_REASONS
-    ):
+    if room.active and room.active_reason in USER_OVERRIDE_ACTIVE_REASONS:
         reasons.append(str(room.active_reason))
     if runtime.schedule_override_active:
         reasons.append("schedule_set_point")

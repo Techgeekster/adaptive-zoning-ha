@@ -200,9 +200,7 @@ class RoomInheritableOverrides:
             motion_entity_ids_source=str(
                 data.get("motion_entity_ids_source", "inherit")
             ),
-            entry_entity_ids_source=str(
-                data.get("entry_entity_ids_source", "inherit")
-            ),
+            entry_entity_ids_source=str(data.get("entry_entity_ids_source", "inherit")),
         )
 
 
@@ -330,7 +328,10 @@ class ZoningRoom:
         # Legacy rows stored comfort targets on the room root; treat as custom overrides.
         for field in ("set_point", "min", "max"):
             legacy = data.get(field)
-            if legacy is not None and getattr(overrides, field) == InheritTriState.INHERIT:
+            if (
+                legacy is not None
+                and getattr(overrides, field) == InheritTriState.INHERIT
+            ):
                 setattr(overrides, field, float(legacy))
 
         motion_entity_ids = list(data.get("motion_entity_ids", []))

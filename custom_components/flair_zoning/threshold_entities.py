@@ -37,7 +37,11 @@ async def async_ensure_inactive_threshold_entities(
     """Late-register entities added after initial setup (thresholds, eco period, overrides)."""
     from .binary_sensor import RoomUserOverrideBinarySensor
     from .button import RoomReturnToAutoButton
-    from .number import RoomThresholdNumber, ZoneEcoAdjustmentPeriodNumber, ZoneThresholdNumber
+    from .number import (
+        RoomThresholdNumber,
+        ZoneEcoAdjustmentPeriodNumber,
+        ZoneThresholdNumber,
+    )
     from .select import RoomInheritSelect, ZoneInheritSelect
 
     registry = er.async_get(hass)
@@ -119,9 +123,7 @@ async def async_ensure_inactive_threshold_entities(
         auto_uid = room_entity_object_id(room, "return_to_auto")
         if registry.async_get_entity_id("button", DOMAIN, auto_uid) is None:
             missing_buttons.append(
-                RoomReturnToAutoButton(
-                    coordinator, entry.entry_id, room_id, room, zone
-                )
+                RoomReturnToAutoButton(coordinator, entry.entry_id, room_id, room, zone)
             )
 
     if missing_numbers:

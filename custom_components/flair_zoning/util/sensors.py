@@ -46,11 +46,7 @@ def _zone_window_door_sensors(zone: ThermostatZone | None) -> list[WindowDoorSen
         getattr(zone.inheritable_overrides, "entry_entity_ids_source", "inherit")
     ):
         return []
-    return [
-        sensor
-        for sensor in zone_window_door_sensors_raw(zone)
-        if sensor.entity_id
-    ]
+    return [sensor for sensor in zone_window_door_sensors_raw(zone) if sensor.entity_id]
 
 
 def effective_motion_entity_ids(
@@ -74,19 +70,31 @@ def effective_window_door_sensors(
 
 
 def room_uses_custom_motion_entities(room: ZoningRoom) -> bool:
-    return getattr(room.inheritable_overrides, "motion_entity_ids_source", "inherit") == "custom"
+    return (
+        getattr(room.inheritable_overrides, "motion_entity_ids_source", "inherit")
+        == "custom"
+    )
 
 
 def room_uses_custom_entry_entities(room: ZoningRoom) -> bool:
-    return getattr(room.inheritable_overrides, "entry_entity_ids_source", "inherit") == "custom"
+    return (
+        getattr(room.inheritable_overrides, "entry_entity_ids_source", "inherit")
+        == "custom"
+    )
 
 
 def zone_uses_custom_motion_entities(zone: ThermostatZone) -> bool:
-    return _zone_sensor_source(zone.inheritable_overrides, "motion_entity_ids_source") == "custom"
+    return (
+        _zone_sensor_source(zone.inheritable_overrides, "motion_entity_ids_source")
+        == "custom"
+    )
 
 
 def zone_uses_custom_entry_entities(zone: ThermostatZone) -> bool:
-    return _zone_sensor_source(zone.inheritable_overrides, "entry_entity_ids_source") == "custom"
+    return (
+        _zone_sensor_source(zone.inheritable_overrides, "entry_entity_ids_source")
+        == "custom"
+    )
 
 
 def _ensure_attr(obj: object, name: str, default: object) -> None:

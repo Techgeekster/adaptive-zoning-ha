@@ -117,8 +117,7 @@ class RuntimeState:
             history_sync_range=data.get("history_sync_range"),
             history_daily_hours={
                 str(day): {
-                    str(mode): float(hours)
-                    for mode, hours in (values or {}).items()
+                    str(mode): float(hours) for mode, hours in (values or {}).items()
                 }
                 for day, values in (data.get("history_daily_hours") or {}).items()
             },
@@ -187,9 +186,7 @@ class ThermostatZone:
             "zone_schedule": (
                 self.zone_schedule.to_dict() if self.zone_schedule else None
             ),
-            "motion_entity_ids": list(
-                getattr(self, "motion_entity_ids", None) or []
-            ),
+            "motion_entity_ids": list(getattr(self, "motion_entity_ids", None) or []),
             "window_door_sensors": [
                 sensor.to_dict()
                 for sensor in getattr(self, "window_door_sensors", None) or []
@@ -210,7 +207,10 @@ class ThermostatZone:
         inheritable_overrides = ZoneInheritableOverrides.from_dict(
             data.get("inheritable_overrides", {})
         )
-        if motion_entity_ids and inheritable_overrides.motion_entity_ids_source == "inherit":
+        if (
+            motion_entity_ids
+            and inheritable_overrides.motion_entity_ids_source == "inherit"
+        ):
             inheritable_overrides.motion_entity_ids_source = "custom"
         if (
             window_door_sensors
