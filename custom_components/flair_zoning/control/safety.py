@@ -13,6 +13,7 @@ from ..const import (
     WEIGHT_OPEN,
 )
 from ..models import (
+    HvacMode,
     RoomRole,
     ThermostatZone,
     VentPosition,
@@ -186,6 +187,100 @@ def evaluate_pressure_safety(
             result.block_further_restriction = True
 
     return result
+
+
+async def async_apply_inactive_room_safety_modes(
+    coordinator: FlairZoningCoordinator,
+) -> bool:
+    """Put a zone into heat/cool when an inactive scheduled room breaks a safety limit.
+
+    Schedule blocks may suppress demand from inactive rooms inside the configured
+    safety band. Outside that band, directly command the thermostat to condition
+    in the required direction. Restore the mode that was active before the safety
+    override once all affected rooms return inside the band.
+    """
+    from .comfort import _read_temperature, zones_overriding_inactive_limits
+    from .thermostat_sync import _async_ensure_climate_mode
+
+    global_options = coordinator.config.global_options
+    override_zones = zones_overriding_inactive_limits(coordinator)
+    desired: dict[str, HvacMode] = {}
+    deviations: dict[str, float] = {}
+    for room in coordinator.config.rooms.values():
+        if room.active or room.zone_id not in override_zones:
+            continue
+        temperature = _read_temperature(
+            coordinator.hass, room.temperature_entity_id, global_options
+        )
+        if temperature is None:
+            continue
+        if temperature < global_options.inactive_override_floor:
+            deviation = global_options.inactive_override_floor - temperature
+            mode = HvacMode.HEAT
+        elif temperature > global_options.inactive_override_ceiling:
+            deviation = temperature - global_options.inactive_override_ceiling
+            mode = HvacMode.COOL
+        else:
+            continue
+        if deviation > deviations.get(room.zone_id, -1):
+            desired[room.zone_id] = mode
+            deviations[room.zone_id] = deviation
+
+    dirty = False
+    for zone_id, zone in coordinator.config.zones.items():
+        target = desired.get(zone_id)
+        restore_mode = zone.inactive_safety_mode_restore
+        coordinator.events.fire_if_changed(
+            "safety_override",
+            ("inactive_room_temperature", zone_id),
+            target is not None,
+            {
+                "zone_id": zone_id,
+                "safety_type": "inactive_room_temperature",
+                "action_taken": (
+                    "set_heat"
+                    if target == HvacMode.HEAT
+                    else "set_cool"
+                    if target == HvacMode.COOL
+                    else "restore_zone_mode"
+                ),
+            },
+        )
+        if target is None:
+            if restore_mode is None:
+                continue
+            zone.inactive_safety_mode_restore = None
+            dirty = True
+            target = restore_mode
+        elif restore_mode is None:
+            zone.inactive_safety_mode_restore = zone.hvac_mode
+            dirty = True
+
+        if zone.hvac_mode == target:
+            continue
+        previous = zone.hvac_mode
+        zone.hvac_mode = target
+        if zone.climate_entity_id:
+            await _async_ensure_climate_mode(coordinator, zone, target)
+        coordinator.events.fire_if_changed(
+            "zone_hvac_mode_changed",
+            ("zone_hvac_mode", zone_id),
+            str(target),
+            {
+                "zone_id": zone_id,
+                "mode": str(target),
+                "previous_mode": str(previous),
+                "source": (
+                    "inactive_safety_override"
+                    if zone_id in desired
+                    else "inactive_safety_restore"
+                ),
+            },
+        )
+        if zone.climate_entity_id:
+            coordinator.async_notify_zone_hvac_mode_changed(zone_id)
+        dirty = True
+    return dirty
 
 
 async def async_apply_pressure_safety(
