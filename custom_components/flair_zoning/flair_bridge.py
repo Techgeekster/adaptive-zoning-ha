@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
@@ -172,6 +173,7 @@ class FlairBridge:
         """Initialize bridge."""
         self.hass = hass
         self._system_mode_entity_id: str | None = None
+        self._hvac_write_retry_after: dict[str, float] = {}
 
     def suggest_duct_pressure_entity_id(self, cover_entity_id: str) -> str:
         """Return the conventional Flair duct pressure sensor for a vent cover."""
@@ -351,6 +353,8 @@ class FlairBridge:
                 return False
         if not climate_mode:
             return False
+        if time.monotonic() < self._hvac_write_retry_after.get(entity_id, 0.0):
+            return False
         try:
             await self.hass.services.async_call(
                 "climate",
@@ -359,6 +363,8 @@ class FlairBridge:
                 blocking=True,
             )
         except Exception as err:  # noqa: BLE001 — never abort control pipeline
+            # Back off so a rate-limited cloud API is not hammered every cycle.
+            self._hvac_write_retry_after[entity_id] = time.monotonic() + 300.0
             _LOGGER.warning(
                 "Failed climate set_hvac_mode for %s → %s: %s",
                 entity_id,
@@ -366,6 +372,7 @@ class FlairBridge:
                 err,
             )
             return False
+        self._hvac_write_retry_after.pop(entity_id, None)
         return True
 
     async def async_set_vent_position(
