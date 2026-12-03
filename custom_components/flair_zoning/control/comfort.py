@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -32,6 +33,8 @@ if TYPE_CHECKING:
 
     from ..coordinator import FlairZoningCoordinator
     from ..models.global_options import GlobalOptions
+
+_LOGGER = logging.getLogger(__name__)
     from ..models.zone import ThermostatZone
 
 
@@ -323,6 +326,13 @@ def set_room_active_manual(
     global_options: GlobalOptions | None = None,
 ) -> None:
     """User toggled the active switch (FR-012d)."""
+    _LOGGER.info(
+        "Room %s: manual active override %s (was active=%s, reason=%s)",
+        room.name,
+        "on" if active else "off",
+        room.active,
+        room.active_reason,
+    )
     room.active = active
     room.active_reason = ActiveReason.MANUAL_OVERRIDE if active else None
     if runtime is not None:
@@ -343,6 +353,13 @@ def set_room_active_automation(
     runtime: RoomRuntimeState | None = None,
 ) -> None:
     """Explicit automation active control via service (FR-014b)."""
+    _LOGGER.info(
+        "Room %s: automation active override %s (was active=%s, reason=%s)",
+        room.name,
+        "on" if active else "off",
+        room.active,
+        room.active_reason,
+    )
     room.active = active
     room.active_reason = ActiveReason.AUTOMATION if active else None
     if runtime is not None:
@@ -508,6 +525,28 @@ def apply_user_set_point_change(
 
     Override eco-mode is NOT cleared here (only schedule or explicit switch).
     """
+    if coordinator is not None:
+        previous_set_point = effective_comfort_targets(
+            room,
+            coordinator.config.global_options,
+            zone=coordinator.config.zones.get(room.zone_id),
+        )["set_point"]
+        _LOGGER.info(
+            "Room %s: set-point override %s -> %s (source=%s, was active=%s, reason=%s)",
+            room.name,
+            previous_set_point,
+            set_point,
+            set_point_source,
+            room.active,
+            room.active_reason,
+        )
+    else:
+        _LOGGER.info(
+            "Room %s: set-point override -> %s (source=%s)",
+            room.name,
+            set_point,
+            set_point_source,
+        )
     if coordinator is not None and set_point_source == "user":
         from .thermostat_sync import clear_user_thermostat_override_for_zone
 

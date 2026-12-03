@@ -61,6 +61,70 @@ def block_covers_instant(block: ScheduleBlock, when: datetime) -> bool:
     return False
 
 
+_WEEK_SECONDS = 7 * 86400
+
+
+def _block_week_spans(block: ScheduleBlock) -> list[tuple[int, int]]:
+    """Weekly [start, end) spans in seconds; overnight blocks wrap past midnight."""
+    start = parse_schedule_time(block.start_time)
+    end = parse_schedule_time(block.end_time)
+    start_s = start.hour * 3600 + start.minute * 60 + start.second
+    end_s = end.hour * 3600 + end.minute * 60 + end.second
+    spans: list[tuple[int, int]] = []
+    for day in block.days:
+        begin = day * 86400 + start_s
+        finish = day * 86400 + end_s
+        if start_s > end_s:
+            finish += 86400
+        if finish > _WEEK_SECONDS:
+            spans.append((begin, _WEEK_SECONDS))
+            spans.append((0, finish - _WEEK_SECONDS))
+        else:
+            spans.append((begin, finish))
+    return spans
+
+
+def blocks_overlap(first: ScheduleBlock, second: ScheduleBlock) -> bool:
+    """True when two blocks share time on the weekly timeline (touching ends don't)."""
+    return any(
+        a_start < b_end and b_start < a_end
+        for a_start, a_end in _block_week_spans(first)
+        for b_start, b_end in _block_week_spans(second)
+    )
+
+
+def find_zone_mode_conflict(
+    coordinator: FlairZoningCoordinator,
+    candidate: ScheduleBlock,
+    ignore_block_ids: set[str],
+) -> str | None:
+    """Describe an overlapping event that sets a different mode for the same zone."""
+    if not candidate.zone_modes:
+        return None
+    config = coordinator.config
+    for room in config.rooms.values():
+        schedule = config.schedules.get(room.schedule_id or "")
+        if schedule is None:
+            continue
+        for other in schedule.blocks:
+            if other.block_id == candidate.block_id or other.block_id in ignore_block_ids:
+                continue
+            for zone_id, mode in candidate.zone_modes.items():
+                other_mode = other.zone_modes.get(zone_id)
+                if other_mode is None or other_mode == mode:
+                    continue
+                if not blocks_overlap(candidate, other):
+                    continue
+                zone = config.zones.get(zone_id)
+                zone_name = zone.name if zone else zone_id
+                return (
+                    f"Zone mode conflict: {room.name} has an overlapping event "
+                    f"({other.start_time[:5]}-{other.end_time[:5]}) that sets "
+                    f"{zone_name} to {other_mode}, but this event sets it to {mode}."
+                )
+    return None
+
+
 def find_current_block(
     blocks: list[ScheduleBlock], when: datetime
 ) -> ScheduleBlock | None:
@@ -191,6 +255,7 @@ def _clear_manual_override(
     if room.active_reason != ActiveReason.MANUAL_OVERRIDE:
         return False
     previous_active = room.active
+    _LOGGER.info("Room %s: manual override cleared (%s)", room.name, reason)
     zone = coordinator.config.zones.get(room.zone_id)
     room.active = False
     room.active_reason = None

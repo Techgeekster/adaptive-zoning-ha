@@ -1184,6 +1184,16 @@ class FlairZoningScheduleCard extends HTMLElement {
     const selected = new Set(form.roomIds);
     this._setBusy("Saving event…");
     try {
+      if (Object.keys(block.zone_modes).length) {
+        const check = await this._call("flair_zoning/schedule/validate_event", {
+          block,
+          ignore_block_ids: [...dropIds],
+        });
+        if (check.conflict) {
+          this._setStatus(check.conflict);
+          return;
+        }
+      }
       for (const room of this._roomData) {
         const had = this._roomBlocks(room).some((b) => dropIds.has(b.block_id));
         const existing = this._roomBlocks(room).filter((b) => !dropIds.has(b.block_id));
