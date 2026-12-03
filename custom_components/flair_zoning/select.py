@@ -853,6 +853,7 @@ class WindowDoorSensorOpenResponseSelect(
         )
         self._assign_contract_entity_id("select", self._attr_unique_id)
         self._attr_name = "Open response"
+        self._attr_options = SENSOR_OPEN_RESPONSE_OPTIONS
         self._attr_device_info = room_device_info(room, zone)
 
     @property
