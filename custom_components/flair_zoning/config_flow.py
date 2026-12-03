@@ -67,6 +67,7 @@ from .util.comfort import (
     normalize_threshold_source_option,
     threshold_source_select_labels,
 )
+from .util.inherit import is_inherit
 from .util.select_labels import config_flow_inherit_select_selector
 from .util.validation import (
     parse_vent_rows,
@@ -1933,7 +1934,7 @@ class FlairVentZoningConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return str(overrides.vent_fallback)
         if field == CONF_OPEN_RESPONSE:
             value = overrides.open_window_door_response
-            return "inherit" if isinstance(value, InheritTriState) else str(value)
+            return "inherit" if is_inherit(value) else str(value)
         return "inherit"
 
     def _inherit_field_for_form(

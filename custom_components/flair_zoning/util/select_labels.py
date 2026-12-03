@@ -46,7 +46,9 @@ def _tri_state_inherit_labels(
     )
     parent = resolve_tri_chain(
         InheritTriState.INHERIT,
-        zone_val if isinstance(zone_val, InheritTriState) else InheritTriState.INHERIT,
+        InheritTriState(zone_val)
+        if zone_val in {state.value for state in InheritTriState}
+        else InheritTriState.INHERIT,
         getattr(global_options, default_attr),
     )
     labels = value_labels or {"enabled": "enabled", "disabled": "disabled"}
