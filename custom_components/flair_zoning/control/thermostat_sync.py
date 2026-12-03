@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import State
+from homeassistant.exceptions import HomeAssistantError
 
 from ..const import (
     DEMAND_CALL_OFFSET_EXTRA,
@@ -899,19 +900,35 @@ async def async_run_fan_hold_stage(
                 (mode for mode in fan_modes if mode.lower() == "auto"),
                 fan_modes[0] if fan_modes else None,
             )
-        if restore is not None:
-            await coordinator.hass.services.async_call(
-                "climate",
-                "set_fan_mode",
-                {"entity_id": zone.climate_entity_id, "fan_mode": restore},
-                blocking=True,
-            )
-            mark_pending_write(
-                coordinator,
-                zone.climate_entity_id,
-                "fan_mode",
-                restore,
-            )
+        current_fan = state.attributes.get("fan_mode")
+        already_restored = (
+            restore is not None
+            and current_fan is not None
+            and str(current_fan).lower() == restore.lower()
+        )
+        if restore is not None and not already_restored:
+            try:
+                await coordinator.hass.services.async_call(
+                    "climate",
+                    "set_fan_mode",
+                    {"entity_id": zone.climate_entity_id, "fan_mode": restore},
+                    blocking=True,
+                )
+            except HomeAssistantError as err:
+                # Clear the hold anyway so a rate-limited/failed call is not
+                # retried every cycle and never blocks later pipeline stages.
+                _LOGGER.warning(
+                    "Fan hold restore failed for %s (%s); clearing hold",
+                    zone.climate_entity_id,
+                    err,
+                )
+            else:
+                mark_pending_write(
+                    coordinator,
+                    zone.climate_entity_id,
+                    "fan_mode",
+                    restore,
+                )
         runtime.fan_hold_until = None
         runtime.fan_hold_previous_mode = None
         dirty = True
