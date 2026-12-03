@@ -18,6 +18,7 @@ from .thermostat_sync import clear_zone_on_schedule_block_changed
 
 if TYPE_CHECKING:
     from ..coordinator import FlairZoningCoordinator
+    from ..models.zone import ThermostatZone
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -385,8 +386,6 @@ async def apply_zone_schedule_block(
     block_changed: bool,
 ) -> bool:
     """Apply zone HVAC mode / fan from zone schedule blocks (FR-018d–e)."""
-    from .thermostat_sync import _async_ensure_climate_mode
-
     zone = coordinator.config.zones.get(zone_id)
     if zone is None:
         return False
@@ -420,26 +419,92 @@ async def apply_zone_schedule_block(
         )
         return dirty
 
-    previous = zone.hvac_mode
-    target = block.zone_hvac_mode
-    if previous != target:
-        zone.hvac_mode = target
+    if await _async_set_zone_mode_from_schedule(coordinator, zone, block.zone_hvac_mode):
         dirty = True
+    return dirty
+
+
+async def _async_set_zone_mode_from_schedule(
+    coordinator: FlairZoningCoordinator,
+    zone: ThermostatZone,
+    target: HvacMode,
+) -> bool:
+    """Set the zone HVAC mode (and thermostat) from a schedule; True if changed."""
+    from .thermostat_sync import _async_ensure_climate_mode
+
+    previous = zone.hvac_mode
+    changed = previous != target
+    if changed:
+        zone.hvac_mode = target
         coordinator.events.fire_if_changed(
             "zone_hvac_mode_changed",
-            ("zone_hvac_mode", zone_id),
+            ("zone_hvac_mode", zone.zone_id),
             str(target),
             {
-                "zone_id": zone_id,
+                "zone_id": zone.zone_id,
                 "mode": str(target),
                 "previous_mode": str(previous),
                 "source": "schedule",
             },
         )
-        if zone.climate_entity_id and await _async_ensure_climate_mode(
-            coordinator, zone, target
-        ):
-            dirty = True
+    if zone.climate_entity_id and await _async_ensure_climate_mode(
+        coordinator, zone, target
+    ):
+        changed = True
+    return changed
+
+
+def desired_zone_modes_from_room_blocks(
+    current_blocks: dict[str, ScheduleBlock | None],
+) -> dict[str, HvacMode]:
+    """Zone modes requested by the rooms' current schedule blocks (first wins)."""
+    desired: dict[str, HvacMode] = {}
+    for block in current_blocks.values():
+        if block is None:
+            continue
+        for zone_id, mode in block.zone_modes.items():
+            desired.setdefault(zone_id, mode)
+    return desired
+
+
+async def apply_room_block_zone_modes(
+    coordinator: FlairZoningCoordinator,
+    desired: dict[str, HvacMode],
+    *,
+    startup: bool,
+) -> bool:
+    """Apply per-zone modes from room blocks; restore the prior mode when they end."""
+    if not hasattr(coordinator, "_room_block_zone_modes"):
+        coordinator._room_block_zone_modes = {}  # type: ignore[attr-defined]
+    last: dict[str, HvacMode | None] = coordinator._room_block_zone_modes  # type: ignore[attr-defined]
+    dirty = False
+    for zone_id, zone in list(coordinator.config.zones.items()):
+        target = desired.get(zone_id)
+        if startup:
+            if target is None and zone.schedule_mode_restore is not None:
+                last[zone_id] = zone.hvac_mode
+            else:
+                last[zone_id] = target
+            continue
+        if last.get(zone_id) == target:
+            continue
+        last[zone_id] = target
+        if zone.runtime_state.user_thermostat_override_active:
+            if target is None and zone.schedule_mode_restore is not None:
+                zone.schedule_mode_restore = None
+                dirty = True
+            continue
+        if target is not None:
+            if zone.schedule_mode_restore is None:
+                zone.schedule_mode_restore = zone.hvac_mode
+            new_mode = target
+        else:
+            new_mode = zone.schedule_mode_restore
+            zone.schedule_mode_restore = None
+            if new_mode is None:
+                continue
+        dirty = True
+        await _async_set_zone_mode_from_schedule(coordinator, zone, new_mode)
     return dirty
 
 
@@ -689,6 +754,8 @@ async def async_run_schedule_stage(coordinator: FlairZoningCoordinator) -> bool:
         ):
             dirty = True
 
+    current_blocks: dict[str, ScheduleBlock | None] = {}
+
     for room_id, room in list(coordinator.config.rooms.items()):
         runtime = coordinator.room_runtime.setdefault(room_id, RoomRuntimeState())
         zone = coordinator.config.zones.get(room.zone_id)
@@ -717,6 +784,7 @@ async def async_run_schedule_stage(coordinator: FlairZoningCoordinator) -> bool:
         result = evaluate_schedule(blocks, now)
         previous_block_id = runtime.current_schedule_block_id
         new_id = result.block.block_id if result.block else None
+        current_blocks[room_id] = result.block
 
         # Startup/reload: never mutate comfort/active from schedule — only
         # record the current block id so the next real transition is detected.
@@ -763,6 +831,13 @@ async def async_run_schedule_stage(coordinator: FlairZoningCoordinator) -> bool:
             block_changed=block_changed,
         ):
             dirty = True
+
+    if await apply_room_block_zone_modes(
+        coordinator,
+        desired_zone_modes_from_room_blocks(current_blocks),
+        startup=startup,
+    ):
+        dirty = True
 
     coordinator._schedule_seeded = True  # type: ignore[attr-defined]
 

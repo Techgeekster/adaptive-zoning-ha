@@ -179,6 +179,25 @@ def zone_has_active_outside_active_threshold(
     return False
 
 
+def zones_overriding_inactive_limits(coordinator: FlairZoningCoordinator) -> set[str]:
+    """Zones with a room whose current schedule block overrides inactive limits."""
+    zones: set[str] = set()
+    for room_id, room in coordinator.config.rooms.items():
+        runtime = coordinator.room_runtime.get(room_id)
+        block_id = runtime.current_schedule_block_id if runtime else None
+        if not block_id or not room.schedule_id:
+            continue
+        schedule = coordinator.config.schedules.get(room.schedule_id)
+        if schedule is None:
+            continue
+        if any(
+            block.block_id == block_id and block.override_inactive_limits
+            for block in schedule.blocks
+        ):
+            zones.add(room.zone_id)
+    return zones
+
+
 def evaluate_comfort_state(
     hass: HomeAssistant,
     room: ZoningRoom,
@@ -186,16 +205,30 @@ def evaluate_comfort_state(
     *,
     zone: ThermostatZone | None = None,
     ignore_inactive_setpoint: bool = False,
+    ignore_inactive_limits: bool = False,
 ) -> ComfortState:
     """Derive position comfort state (min/max first, then set-point band).
 
     When ``ignore_inactive_setpoint`` is True for an Inactive room (zone has an
     Active room outside its active threshold), set-point hysteresis is skipped
     so Active demand takes priority; min/max violations still apply.
+
+    When ``ignore_inactive_limits`` is True (a current schedule block asked to
+    override inactive rooms), an Inactive room creates no demand at all while its
+    temperature is inside the global safety floor/ceiling.
     """
     temperature = _read_temperature(hass, room.temperature_entity_id, global_options)
     if temperature is None:
         # No sensor → no set-point demand (do not keep a stale above/under).
+        return ComfortState.AT_TARGET
+
+    if (
+        ignore_inactive_limits
+        and not room.active
+        and global_options.inactive_override_floor
+        <= temperature
+        <= global_options.inactive_override_ceiling
+    ):
         return ComfortState.AT_TARGET
 
     targets = effective_comfort_targets(room, global_options, zone=zone)
@@ -528,6 +561,8 @@ async def async_run_comfort_stage(coordinator: FlairZoningCoordinator) -> bool:
         ):
             active_priority_zones.add(zone_id)
 
+    override_zones = zones_overriding_inactive_limits(coordinator)
+
     for room_id, room in coordinator.config.rooms.items():
         zone = coordinator.config.zones.get(room.zone_id)
         runtime = coordinator.room_runtime.setdefault(room_id, RoomRuntimeState())
@@ -554,6 +589,7 @@ async def async_run_comfort_stage(coordinator: FlairZoningCoordinator) -> bool:
             global_options,
             zone=zone,
             ignore_inactive_setpoint=room.zone_id in active_priority_zones,
+            ignore_inactive_limits=room.zone_id in override_zones,
         )
         if room.comfort_state != previous:
             if coordinator.events.fire_room_comfort_state_changed(

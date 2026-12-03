@@ -24,6 +24,8 @@ class ScheduleBlock:
     max: float | None = None
     fan_preference: bool = False
     zone_hvac_mode: HvacMode | None = None
+    override_inactive_limits: bool = False
+    zone_modes: dict[str, HvacMode] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to JSON-compatible dict."""
@@ -40,6 +42,10 @@ class ScheduleBlock:
             "max": self.max,
             "fan_preference": self.fan_preference,
             "zone_hvac_mode": str(self.zone_hvac_mode) if self.zone_hvac_mode else None,
+            "override_inactive_limits": bool(self.override_inactive_limits),
+            "zone_modes": {
+                zone_id: str(mode) for zone_id, mode in self.zone_modes.items()
+            },
         }
 
     @classmethod
@@ -59,6 +65,12 @@ class ScheduleBlock:
             max=data.get("max"),
             fan_preference=bool(data.get("fan_preference", False)),
             zone_hvac_mode=HvacMode(zone_mode) if zone_mode else None,
+            override_inactive_limits=bool(data.get("override_inactive_limits", False)),
+            zone_modes={
+                str(zone_id): HvacMode(mode)
+                for zone_id, mode in (data.get("zone_modes") or {}).items()
+                if mode
+            },
         )
 
 
