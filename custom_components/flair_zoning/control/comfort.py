@@ -33,9 +33,9 @@ if TYPE_CHECKING:
 
     from ..coordinator import FlairZoningCoordinator
     from ..models.global_options import GlobalOptions
+    from ..models.zone import ThermostatZone
 
 _LOGGER = logging.getLogger(__name__)
-    from ..models.zone import ThermostatZone
 
 
 def effective_motion_timeout_minutes(
