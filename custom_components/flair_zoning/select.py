@@ -718,7 +718,7 @@ class RoomInheritSelect(
             return str(overrides.vent_fallback)
         if self._field == "open_response":
             value = overrides.open_window_door_response
-            return "inherit" if isinstance(value, InheritTriState) else str(value)
+            return "inherit" if is_inherit(value) else str(value)
         if self._field == "set_point_threshold":
             value = overrides.set_point_threshold
             return "custom" if isinstance(value, (int, float)) else "inherit"
@@ -727,7 +727,7 @@ class RoomInheritSelect(
             return "custom" if isinstance(value, (int, float)) else "inherit"
         if self._field == "motion_timeout":
             value = overrides.motion_timeout_minutes
-            if isinstance(value, InheritTriState):
+            if is_inherit(value):
                 return "inherit"
             return str(int(value))
         if self._field == "motion_entity_source":
