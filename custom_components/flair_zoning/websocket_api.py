@@ -26,6 +26,7 @@ _LOGGER = logging.getLogger(__name__)
 WS_LIST = f"{DOMAIN}/schedule/list"
 WS_GET = f"{DOMAIN}/schedule/get"
 WS_SAVE = f"{DOMAIN}/schedule/save"
+WS_VALIDATE_EVENT = f"{DOMAIN}/schedule/validate_event"
 WS_APPLY_PRESET = f"{DOMAIN}/schedule/apply_preset"
 WS_SAVE_PRESET = f"{DOMAIN}/schedule/save_preset"
 WS_DELETE_PRESET = f"{DOMAIN}/schedule/delete_preset"
@@ -177,6 +178,18 @@ async def handle_save_schedule(
         "schedule": _schedule_payload(schedule),
         "room_id": room_id,
     }
+
+
+async def handle_validate_event(
+    coordinator: FlairZoningCoordinator, msg: dict[str, Any]
+) -> dict[str, Any]:
+    """Check an event's zone modes against other rooms' overlapping events."""
+    from .control.schedule_engine import find_zone_mode_conflict
+    from .models import ScheduleBlock
+
+    block = ScheduleBlock.from_dict(msg["block"])
+    ignore = {str(block_id) for block_id in msg.get("ignore_block_ids", [])}
+    return {"conflict": find_zone_mode_conflict(coordinator, block, ignore)}
 
 
 async def handle_save_preset(
@@ -406,6 +419,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_list_schedules)
     websocket_api.async_register_command(hass, ws_get_schedule)
     websocket_api.async_register_command(hass, ws_save_schedule)
+    websocket_api.async_register_command(hass, ws_validate_event)
     websocket_api.async_register_command(hass, ws_list_presets)
     websocket_api.async_register_command(hass, ws_save_preset)
     websocket_api.async_register_command(hass, ws_delete_preset)
@@ -587,6 +601,30 @@ async def ws_apply_preset(
         connection.send_result(msg["id"], await handle_apply_preset(coordinator, msg))
     except ValueError as err:
         _send_error(connection, msg["id"], "not_found", str(err))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_VALIDATE_EVENT,
+        vol.Optional("entry_id"): cv.string,
+        vol.Required("block"): dict,
+        vol.Optional("ignore_block_ids"): [cv.string],
+    }
+)
+@websocket_api.async_response
+async def ws_validate_event(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Validate a schedule event before it is saved."""
+    coordinator = _coordinator(hass, msg.get("entry_id"))
+    try:
+        connection.send_result(
+            msg["id"], await handle_validate_event(coordinator, msg)
+        )
+    except (KeyError, ValueError, TypeError) as err:
+        _send_error(connection, msg["id"], "invalid_format", str(err))
 
 
 @websocket_api.websocket_command(

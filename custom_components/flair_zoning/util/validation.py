@@ -53,6 +53,9 @@ def validate_global_comfort_band(global_options: GlobalOptions) -> dict[str, str
     )
     if band_error:
         errors["default_set_point"] = band_error
+    if global_options.inactive_override_floor >= global_options.inactive_override_ceiling:
+        errors["inactive_override_floor"] = "inactive_override_range_invalid"
+        errors["inactive_override_ceiling"] = "inactive_override_range_invalid"
     errors.update(validate_max_restriction_ratio(global_options))
     retention = int(global_options.runtime_retention_days)
     if retention < 10 or retention > 730:

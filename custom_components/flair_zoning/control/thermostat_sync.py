@@ -326,6 +326,11 @@ def clear_user_thermostat_override(zone: ThermostatZone) -> bool:
     runtime = zone.runtime_state
     if not runtime.user_thermostat_override_active:
         return False
+    _LOGGER.info(
+        "Zone %s: thermostat override cleared (was %s)",
+        zone.name,
+        runtime.user_thermostat_override_trigger,
+    )
     runtime.user_thermostat_override_active = False
     runtime.user_thermostat_override_trigger = None
     runtime.user_thermostat_override_at = None
@@ -514,6 +519,20 @@ def apply_user_climate_change(
     thermostat override and sync set-point-source rooms for this zone climate.
     """
     dirty = False
+
+    attrs = new_state.attributes if new_state is not None else {}
+    _LOGGER.info(
+        "Zone %s: thermostat change classified as user %s (climate=%s state=%s "
+        "target=%s preset=%s hvac_action=%s, zone mode=%s)",
+        zone.name,
+        trigger,
+        zone.climate_entity_id,
+        new_state.state if new_state is not None else None,
+        attrs.get("temperature"),
+        attrs.get("preset_mode"),
+        attrs.get("hvac_action"),
+        zone.hvac_mode,
+    )
 
     if trigger in (
         UserThermostatOverrideTrigger.MODE,

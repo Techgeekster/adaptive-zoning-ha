@@ -165,6 +165,7 @@ class ThermostatZone:
     total_vent_count: int = 0
     zone_static_pressure_entity_id: str | None = None
     zone_schedule: ZoneSchedule | None = None
+    schedule_mode_restore: HvacMode | None = None
     motion_entity_ids: list[str] = field(default_factory=list)
     window_door_sensors: list[WindowDoorSensor] = field(default_factory=list)
     runtime_state: RuntimeState = field(default_factory=RuntimeState)
@@ -185,6 +186,9 @@ class ThermostatZone:
             "zone_static_pressure_entity_id": self.zone_static_pressure_entity_id,
             "zone_schedule": (
                 self.zone_schedule.to_dict() if self.zone_schedule else None
+            ),
+            "schedule_mode_restore": (
+                str(self.schedule_mode_restore) if self.schedule_mode_restore else None
             ),
             "motion_entity_ids": list(getattr(self, "motion_entity_ids", None) or []),
             "window_door_sensors": [
@@ -230,6 +234,11 @@ class ThermostatZone:
             zone_static_pressure_entity_id=data.get("zone_static_pressure_entity_id"),
             zone_schedule=(
                 ZoneSchedule.from_dict(zone_schedule) if zone_schedule else None
+            ),
+            schedule_mode_restore=(
+                HvacMode(data["schedule_mode_restore"])
+                if data.get("schedule_mode_restore")
+                else None
             ),
             motion_entity_ids=motion_entity_ids,
             window_door_sensors=window_door_sensors,

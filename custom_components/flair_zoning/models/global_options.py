@@ -25,6 +25,8 @@ from ..const import (
     DEFAULT_MIN,
     DEFAULT_MAX,
     DEFAULT_SET_POINT_THRESHOLD,
+    DEFAULT_INACTIVE_OVERRIDE_CEILING,
+    DEFAULT_INACTIVE_OVERRIDE_FLOOR,
     DEFAULT_INACTIVE_SET_POINT_THRESHOLD,
     DEFAULT_TEMPERATURE_UNIT,
     DEFAULT_VENT_FALLBACK,
@@ -42,6 +44,8 @@ class GlobalOptions:
     default_max: float = DEFAULT_MAX
     set_point_threshold: float = DEFAULT_SET_POINT_THRESHOLD
     inactive_set_point_threshold: float = DEFAULT_INACTIVE_SET_POINT_THRESHOLD
+    inactive_override_floor: float = DEFAULT_INACTIVE_OVERRIDE_FLOOR
+    inactive_override_ceiling: float = DEFAULT_INACTIVE_OVERRIDE_CEILING
     connection_alert_grace_minutes: int = DEFAULT_CONNECTION_ALERT_GRACE_MINUTES
     hvac_clash_debounce_minutes: int = DEFAULT_HVAC_CLASH_DEBOUNCE_MINUTES
     duct_pressure_threshold_kpa: float = DEFAULT_DUCT_PRESSURE_THRESHOLD_KPA
@@ -81,6 +85,8 @@ class GlobalOptions:
             "default_max": self.default_max,
             "set_point_threshold": self.set_point_threshold,
             "inactive_set_point_threshold": self.inactive_set_point_threshold,
+            "inactive_override_floor": self.inactive_override_floor,
+            "inactive_override_ceiling": self.inactive_override_ceiling,
             "connection_alert_grace_minutes": self.connection_alert_grace_minutes,
             "hvac_clash_debounce_minutes": self.hvac_clash_debounce_minutes,
             "duct_pressure_threshold_kpa": self.duct_pressure_threshold_kpa,
@@ -122,6 +128,12 @@ class GlobalOptions:
                     "inactive_set_point_threshold",
                     DEFAULT_INACTIVE_SET_POINT_THRESHOLD,
                 )
+            ),
+            inactive_override_floor=float(
+                data.get("inactive_override_floor", DEFAULT_INACTIVE_OVERRIDE_FLOOR)
+            ),
+            inactive_override_ceiling=float(
+                data.get("inactive_override_ceiling", DEFAULT_INACTIVE_OVERRIDE_CEILING)
             ),
             connection_alert_grace_minutes=int(
                 data.get(

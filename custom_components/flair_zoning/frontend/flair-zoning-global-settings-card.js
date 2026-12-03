@@ -47,6 +47,20 @@ class FlairZoningGlobalSettingsCard extends HTMLElement {
         step: "0.1",
         hint: "Same band, for rooms marked inactive.",
       },
+      {
+        key: "inactive_override_floor",
+        label: "Inactive override safety floor",
+        type: "number",
+        step: "0.1",
+        hint: "When a schedule event overrides inactive rooms, they still call for heat below this temperature.",
+      },
+      {
+        key: "inactive_override_ceiling",
+        label: "Inactive override safety ceiling",
+        type: "number",
+        step: "0.1",
+        hint: "When a schedule event overrides inactive rooms, they still call for cooling above this temperature.",
+      },
     ];
   }
 

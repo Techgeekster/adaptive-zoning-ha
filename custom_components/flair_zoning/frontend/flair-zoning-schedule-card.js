@@ -4,6 +4,14 @@
 class FlairZoningScheduleCard extends HTMLElement {
   static DAY_LABELS = ["M", "Tu", "W", "Th", "F", "Sa", "Su"];
   static DAY_FULL = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  static ZONE_MODES = [
+    ["heat", "Heat"],
+    ["cool", "Cool"],
+    ["heat_cool", "Heat/Cool"],
+    ["fan", "Fan"],
+    ["off", "Off"],
+    ["eco", "Eco"],
+  ];
 
   setConfig(config) {
     this._config = config || {};
@@ -462,7 +470,7 @@ class FlairZoningScheduleCard extends HTMLElement {
 
   _fingerprint(block) {
     const days = [...(block.days || [])].sort((a, b) => a - b).join(",");
-    return `${days}|${block.start_time}|${block.end_time}|${block.active}|${block.set_point ?? ""}|${block.fan_preference ? "1" : "0"}`;
+    return `${days}|${block.start_time}|${block.end_time}|${block.active}|${block.set_point ?? ""}|${block.fan_preference ? "1" : "0"}|${block.override_inactive_limits ? "1" : "0"}|${JSON.stringify(Object.entries(block.zone_modes || {}).sort())}`;
   }
 
   _roomBlocks(room) {
@@ -844,6 +852,8 @@ class FlairZoningScheduleCard extends HTMLElement {
     let sourceIds = [];
     let setPoint = null;
     let fanPreference = false;
+    let overrideInactive = false;
+    let zoneModes = {};
     if (target) {
       const room = this._roomData.find((r) => r.room_id === target.roomId);
       const block = this._roomBlocks(room).find((b) => b.block_id === target.blockId);
@@ -855,6 +865,8 @@ class FlairZoningScheduleCard extends HTMLElement {
         active = block.active || "inactive";
         if (block.set_point != null) setPoint = Number(block.set_point);
         fanPreference = Boolean(block.fan_preference);
+        overrideInactive = Boolean(block.override_inactive_limits);
+        zoneModes = { ...(block.zone_modes || {}) };
         const matched = this._roomsForEvent(eventId, this._fingerprint(block));
         roomIds = matched.map((r) => r.room_id);
         sourceIds = [
@@ -886,6 +898,8 @@ class FlairZoningScheduleCard extends HTMLElement {
       active,
       setPoint,
       fanPreference,
+      overrideInactive,
+      zoneModes,
       roomIds,
     };
     this._view = "edit";
@@ -925,6 +939,22 @@ class FlairZoningScheduleCard extends HTMLElement {
         return `<div class="room-zone"><div class="zone-head">${this._esc(group.name)}</div>${items}</div>`;
       })
       .join("");
+    const zoneModeRows = this._zonesList()
+      .map(
+        (zone) => `
+      <label class="outline field"><span>${this._esc(zone.name)}</span>
+        <select class="zone-mode" data-zone="${this._esc(zone.zone_id)}">
+          <option value="">No change</option>
+          ${FlairZoningScheduleCard.ZONE_MODES.map(
+            ([value, label]) =>
+              `<option value="${value}" ${
+                ed.zoneModes?.[zone.zone_id] === value ? "selected" : ""
+              }>${label}</option>`
+          ).join("")}
+        </select>
+      </label>`
+      )
+      .join("");
     const setPoint = Number.isFinite(Number(ed.setPoint))
       ? Number(ed.setPoint)
       : bounds.min;
@@ -963,6 +993,19 @@ class FlairZoningScheduleCard extends HTMLElement {
           <span></span>
         </label>
       </div>
+      <div class="fan-row">
+        <div>
+          <h4>Override min/max on inactive rooms</h4>
+          <p>While this event is on, inactive rooms in the same zone as the selected rooms won't call for heat or cool, unless they go outside the safety floor/ceiling in global settings.</p>
+        </div>
+        <label class="switch">
+          <input id="overrideInactive" type="checkbox" ${ed.overrideInactive ? "checked" : ""} />
+          <span></span>
+        </label>
+      </div>
+      <h4>Zone modes</h4>
+      <p class="tz">Set a zone's HVAC mode while this event is on. The previous mode comes back when it ends.</p>
+      ${zoneModeRows}
       <h3>Rooms</h3>
       <div class="room-zones">${roomChecks}</div>
       <div class="footer">
@@ -985,6 +1028,14 @@ class FlairZoningScheduleCard extends HTMLElement {
     });
     edit.querySelector("#fanOn").addEventListener("change", (e) => {
       this._editor.fanPreference = Boolean(e.target.checked);
+    });
+    edit.querySelector("#overrideInactive").addEventListener("change", (e) => {
+      this._editor.overrideInactive = Boolean(e.target.checked);
+    });
+    edit.querySelectorAll(".zone-mode").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        this._editor.zoneModes = this._readZoneModes(edit);
+      });
     });
     edit.querySelectorAll(".room-cb").forEach((cb) => {
       cb.addEventListener("change", () => {
@@ -1018,7 +1069,17 @@ class FlairZoningScheduleCard extends HTMLElement {
         ? null
         : Number(form.setPoint),
       fanPreference: Boolean(form.fanPreference),
+      overrideInactive: Boolean(form.overrideInactive),
+      zoneModes: Object.entries(form.zoneModes || {}).sort(),
     });
+  }
+
+  _readZoneModes(edit) {
+    const modes = {};
+    edit.querySelectorAll(".zone-mode").forEach((sel) => {
+      if (sel.value) modes[sel.getAttribute("data-zone")] = sel.value;
+    });
+    return modes;
   }
 
   _closeEditor() {
@@ -1061,6 +1122,8 @@ class FlairZoningScheduleCard extends HTMLElement {
       active,
       setPoint: active === "active" ? Number(edit.querySelector("#setPoint").value) : null,
       fanPreference: Boolean(edit.querySelector("#fanOn")?.checked),
+      overrideInactive: Boolean(edit.querySelector("#overrideInactive")?.checked),
+      zoneModes: this._readZoneModes(edit),
     };
   }
 
@@ -1078,6 +1141,8 @@ class FlairZoningScheduleCard extends HTMLElement {
       max: null,
       fan_preference: Boolean(form.fanPreference),
       zone_hvac_mode: null,
+      override_inactive_limits: Boolean(form.overrideInactive),
+      zone_modes: { ...(form.zoneModes || {}) },
     };
   }
 
@@ -1119,6 +1184,16 @@ class FlairZoningScheduleCard extends HTMLElement {
     const selected = new Set(form.roomIds);
     this._setBusy("Saving event…");
     try {
+      if (Object.keys(block.zone_modes).length) {
+        const check = await this._call("flair_zoning/schedule/validate_event", {
+          block,
+          ignore_block_ids: [...dropIds],
+        });
+        if (check.conflict) {
+          this._setStatus(check.conflict);
+          return;
+        }
+      }
       for (const room of this._roomData) {
         const had = this._roomBlocks(room).some((b) => dropIds.has(b.block_id));
         const existing = this._roomBlocks(room).filter((b) => !dropIds.has(b.block_id));
