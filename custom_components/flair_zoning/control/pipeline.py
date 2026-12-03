@@ -15,6 +15,7 @@ from .fallback import async_run_fallback_stage
 from .hvac_clash import async_run_hvac_clash_stage
 from .open_response import async_run_open_response_stage
 from .safety import (
+    async_apply_inactive_room_safety_modes,
     async_apply_pressure_safety,
     evaluate_pressure_safety,
     zone_restriction_summaries,
@@ -60,6 +61,9 @@ class ControlPipeline:
         schedule_dirty = await async_run_schedule_stage(coordinator)
         comfort_dirty = await async_run_comfort_stage(coordinator)
         open_response_dirty = await async_run_open_response_stage(coordinator)
+        inactive_safety_mode_dirty = await async_apply_inactive_room_safety_modes(
+            coordinator
+        )
         fan_hold_dirty = await async_run_fan_hold_stage(coordinator)
         demand_dirty = await async_run_demand_call_stage(coordinator)
         vent_dirty = await self._async_run_vent_control(coordinator)
@@ -72,6 +76,7 @@ class ControlPipeline:
             or safety_dirty
             or schedule_dirty
             or comfort_dirty
+            or inactive_safety_mode_dirty
             or open_response_dirty
             or fan_hold_dirty
             or demand_dirty
