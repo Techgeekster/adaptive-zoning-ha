@@ -42,6 +42,10 @@ class RoomRuntimeState:
     vent_position_override_at: dict[str, datetime] = field(default_factory=dict)
     # Current extension-owned schedule block (ephemeral; FR-018).
     current_schedule_block_id: str | None = None
+    # Fingerprint of the applied block's own fields (set_point/min/max/etc.),
+    # so editing the *currently active* block is detected even though its
+    # block_id does not change.
+    current_schedule_block_signature: tuple | None = None
     schedule_fan_preference: bool = False
     # When manual override was set (for timeout expiry); runtime-only.
     manual_override_at: datetime | None = None

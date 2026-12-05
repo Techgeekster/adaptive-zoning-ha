@@ -206,6 +206,28 @@ def block_wants_active(block: ScheduleBlock | None) -> bool:
     return str(block.active).lower() == "active"
 
 
+def _schedule_block_content_signature(block: ScheduleBlock | None) -> tuple | None:
+    """Fingerprint the block fields that affect what gets applied to a room.
+
+    Used to detect an in-place edit to the *currently active* block (e.g.
+    changing its set-point in the schedule editor), which does not change
+    ``block_id`` and so would otherwise never be re-applied.
+    """
+    if block is None:
+        return None
+    return (
+        block.set_point,
+        block.set_point_heat,
+        block.set_point_cool,
+        block.min,
+        block.max,
+        block.active,
+        bool(block.fan_preference),
+        block.zone_hvac_mode,
+        block.override_inactive_limits,
+    )
+
+
 def _schedule_default_inactive(coordinator: "FlairZoningCoordinator") -> bool:
     """True when unscheduled time should force rooms inactive."""
     options = getattr(getattr(coordinator, "config", None), "global_options", None)
@@ -789,6 +811,7 @@ def _skip_startup_schedule_apply(
 ) -> None:
     """Bookkeeping-only startup path that preserves user holds."""
     runtime.current_schedule_block_id = new_id
+    runtime.current_schedule_block_signature = _schedule_block_content_signature(block)
     runtime.schedule_fan_preference = bool(block.fan_preference) if block else False
     from .eco_mode import sync_persisted_room_runtime
 
@@ -848,7 +871,9 @@ async def async_run_schedule_stage(coordinator: FlairZoningCoordinator) -> bool:
         blocks = _room_schedule_blocks(coordinator, room.schedule_id)
         result = evaluate_schedule(blocks, now)
         previous_block_id = runtime.current_schedule_block_id
+        previous_signature = runtime.current_schedule_block_signature
         new_id = result.block.block_id if result.block else None
+        new_signature = _schedule_block_content_signature(result.block)
         current_blocks[room_id] = result.block
 
         # Startup/reload: never mutate comfort/active from schedule — only
@@ -864,7 +889,13 @@ async def async_run_schedule_stage(coordinator: FlairZoningCoordinator) -> bool:
             dirty = True
             continue
 
-        block_changed = previous_block_id != new_id
+        # A transition to a different block always counts as changed. Staying
+        # on the same block but with edited content (e.g. its set-point was
+        # changed in the schedule editor) must also re-apply — otherwise a
+        # live edit to the active block silently never takes effect.
+        block_changed = previous_block_id != new_id or (
+            new_id is not None and previous_signature != new_signature
+        )
         if apply_room_schedule_block(
             coordinator,
             room_id,
@@ -873,6 +904,7 @@ async def async_run_schedule_stage(coordinator: FlairZoningCoordinator) -> bool:
             block_changed=block_changed,
         ):
             dirty = True
+        runtime.current_schedule_block_signature = new_signature
 
     if not hasattr(coordinator, "_zone_schedule_block_ids"):
         coordinator._zone_schedule_block_ids = {}  # type: ignore[attr-defined]
