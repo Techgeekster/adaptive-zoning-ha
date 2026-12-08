@@ -522,6 +522,12 @@ async def _async_set_zone_mode_from_schedule(
     previous = zone.hvac_mode
     changed = previous != target
     if changed:
+        if target == HvacMode.OFF and previous != HvacMode.OFF:
+            zone.runtime_state.schedule_off_previous_mode = str(previous)
+            zone.runtime_state.schedule_off_active = True
+        elif target != HvacMode.OFF:
+            zone.runtime_state.schedule_off_previous_mode = None
+            zone.runtime_state.schedule_off_active = False
         zone.hvac_mode = target
         coordinator.events.fire_if_changed(
             "zone_hvac_mode_changed",

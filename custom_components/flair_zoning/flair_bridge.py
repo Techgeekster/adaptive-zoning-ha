@@ -154,6 +154,10 @@ def sync_zone_hvac_mode_from_climate(
     if zone.hvac_mode in _STICKY_ZONE_HVAC_MODES:
         return False
     zone.hvac_mode = mapped
+    # The physical thermostat is now the source of truth for this mode; a
+    # stale schedule-off resume point no longer applies.
+    zone.runtime_state.schedule_off_active = False
+    zone.runtime_state.schedule_off_previous_mode = None
     return True
 
 
