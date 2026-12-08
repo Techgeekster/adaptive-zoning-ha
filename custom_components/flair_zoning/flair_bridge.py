@@ -156,7 +156,9 @@ def sync_zone_hvac_mode_from_climate(
     # gets in resume_zone_from_scheduled_off — a direct thermostat mode change
     # should resume the zone too, using the mode the thermostat now reports.
     schedule_caused_off = (
-        zone.hvac_mode == HvacMode.OFF and zone.runtime_state.schedule_off_active
+        zone.hvac_mode == HvacMode.OFF
+        and zone.runtime_state.schedule_off_active
+        and not zone.runtime_state.demand_call_active
     )
     if zone.hvac_mode in _STICKY_ZONE_HVAC_MODES and not schedule_caused_off:
         return False
