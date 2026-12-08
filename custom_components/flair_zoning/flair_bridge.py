@@ -151,7 +151,14 @@ def sync_zone_hvac_mode_from_climate(
     # Do not downgrade an explicit zoning Cool/Heat/Off/Fan selection.
     # Zone Cool must never become Heat (or vice versa) just because the
     # physical thermostat reports a different mode after a demand-call or echo.
-    if zone.hvac_mode in _STICKY_ZONE_HVAC_MODES:
+    # Exception: an Off caused by the schedule (not a user's explicit Off pick)
+    # is a manual override opportunity, same as a room set-point change already
+    # gets in resume_zone_from_scheduled_off — a direct thermostat mode change
+    # should resume the zone too, using the mode the thermostat now reports.
+    schedule_caused_off = (
+        zone.hvac_mode == HvacMode.OFF and zone.runtime_state.schedule_off_active
+    )
+    if zone.hvac_mode in _STICKY_ZONE_HVAC_MODES and not schedule_caused_off:
         return False
     zone.hvac_mode = mapped
     # The physical thermostat is now the source of truth for this mode; a
