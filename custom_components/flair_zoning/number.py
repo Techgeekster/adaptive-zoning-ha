@@ -384,6 +384,10 @@ class RoomTargetNumber(
             from .control.eco_mode import sync_persisted_room_runtime
 
             sync_persisted_room_runtime(room, runtime)
+        if self._field == "set_point" and zone is not None:
+            from .control.thermostat_sync import resume_zone_from_scheduled_off
+
+            await resume_zone_from_scheduled_off(self.coordinator, zone)
         await self.coordinator.async_save_config(room_id=self._room_id)
 
 

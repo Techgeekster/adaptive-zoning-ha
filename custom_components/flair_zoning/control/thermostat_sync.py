@@ -623,6 +623,34 @@ async def apply_zone_hvac_mode_selection(
     coordinator.async_notify_zone_hvac_mode_changed(zone.zone_id)
 
 
+async def resume_zone_from_scheduled_off(
+    coordinator: FlairZoningCoordinator,
+    zone: ThermostatZone,
+) -> bool:
+    """Turn a zone back on when a manual adjustment/override arrives while
+    the schedule had turned it off. Restores whatever mode was active right
+    before the schedule turned it off, or heat_cool if none was recorded.
+    """
+    if zone.hvac_mode != HvacMode.OFF:
+        return False
+    runtime = zone.runtime_state
+    saved = runtime.schedule_off_previous_mode
+    runtime.schedule_off_previous_mode = None
+    try:
+        restore_mode = HvacMode(saved) if saved else HvacMode.HEAT_COOL
+    except ValueError:
+        restore_mode = HvacMode.HEAT_COOL
+    if restore_mode == HvacMode.OFF:
+        restore_mode = HvacMode.HEAT_COOL
+    _LOGGER.info(
+        "Zone %s: manual adjustment while scheduled off; resuming to %s",
+        zone.name,
+        restore_mode,
+    )
+    await apply_zone_hvac_mode_selection(coordinator, zone, restore_mode)
+    return True
+
+
 def _parse_iso_timestamp(value: str | None) -> datetime | None:
     """Parse an ISO datetime string from runtime state."""
     if not value:
