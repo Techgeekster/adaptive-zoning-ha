@@ -260,6 +260,10 @@ async def async_apply_inactive_room_safety_modes(
             continue
         previous = zone.hvac_mode
         zone.hvac_mode = target
+        # A safety override/restore is not schedule-attributed; don't let a
+        # later manual set-point change auto-resume a stale schedule mode.
+        zone.runtime_state.schedule_off_active = False
+        zone.runtime_state.schedule_off_previous_mode = None
         if zone.climate_entity_id:
             await _async_ensure_climate_mode(coordinator, zone, target)
         coordinator.events.fire_if_changed(

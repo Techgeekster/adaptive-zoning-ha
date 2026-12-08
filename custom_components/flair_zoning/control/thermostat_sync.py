@@ -589,6 +589,10 @@ async def apply_zone_hvac_mode_selection(
     """Persist zone HVAC mode and write through to climate when not Eco."""
     previous = zone.hvac_mode
     zone.hvac_mode = mode
+    # An explicit mode selection is no longer schedule-attributed; a later
+    # manual set-point change should not auto-resume a mode the user picked.
+    zone.runtime_state.schedule_off_active = False
+    zone.runtime_state.schedule_off_previous_mode = None
     if mode != HvacMode.ECO:
         climate_mode = {
             HvacMode.HEAT: "heat",
@@ -631,11 +635,12 @@ async def resume_zone_from_scheduled_off(
     the schedule had turned it off. Restores whatever mode was active right
     before the schedule turned it off, or heat_cool if none was recorded.
     """
-    if zone.hvac_mode != HvacMode.OFF:
+    if zone.hvac_mode != HvacMode.OFF or not zone.runtime_state.schedule_off_active:
         return False
     runtime = zone.runtime_state
     saved = runtime.schedule_off_previous_mode
     runtime.schedule_off_previous_mode = None
+    runtime.schedule_off_active = False
     try:
         restore_mode = HvacMode(saved) if saved else HvacMode.HEAT_COOL
     except ValueError:

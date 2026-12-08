@@ -41,6 +41,7 @@ class RuntimeState:
     user_fan_override_active: bool = False
     schedule_fan_active: bool = False
     schedule_fan_previous_mode: str | None = None
+    schedule_off_active: bool = False
     schedule_off_previous_mode: str | None = None
     history_sync_at: str | None = None
     history_sync_range: str | None = None
@@ -75,6 +76,7 @@ class RuntimeState:
             "user_fan_override_active": self.user_fan_override_active,
             "schedule_fan_active": self.schedule_fan_active,
             "schedule_fan_previous_mode": self.schedule_fan_previous_mode,
+            "schedule_off_active": self.schedule_off_active,
             "schedule_off_previous_mode": self.schedule_off_previous_mode,
             "history_sync_at": self.history_sync_at,
             "history_sync_range": self.history_sync_range,
@@ -115,6 +117,7 @@ class RuntimeState:
             user_fan_override_active=bool(data.get("user_fan_override_active", False)),
             schedule_fan_active=bool(data.get("schedule_fan_active", False)),
             schedule_fan_previous_mode=data.get("schedule_fan_previous_mode"),
+            schedule_off_active=bool(data.get("schedule_off_active", False)),
             schedule_off_previous_mode=data.get("schedule_off_previous_mode"),
             history_sync_at=data.get("history_sync_at"),
             history_sync_range=data.get("history_sync_range"),
